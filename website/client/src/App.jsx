@@ -9,8 +9,8 @@ import SimulatorTab from "./components/SimulatorTab";
 
 const NAV_ITEMS = [
   { path: "/", label: "Overview" },
-  { path: "/simulator", label: "Simulator" },
-  { path: "/customers", label: "Customer Scorer" },
+  { path: "/simulator", label: "Budget Planner" },
+  { path: "/customers", label: "Check Customer" },
 ];
 
 export default function App() {
@@ -148,10 +148,10 @@ export default function App() {
               Overview
             </button>
             <button onClick={() => navigate("/simulator")} className="hover:text-white">
-              Simulator
+              Budget Planner
             </button>
             <button onClick={() => navigate("/customers")} className="hover:text-white">
-              Customer Scorer
+              Check Customer
             </button>
             <button onClick={() => navigate("/contact")} className="hover:text-white">
               Contact Me

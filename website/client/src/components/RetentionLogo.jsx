@@ -13,17 +13,18 @@ export function RetentionMark({ className = "h-7 w-7" }) {
   );
 }
 
-const BANNER_DOTS = Array.from({ length: 72 }, (_, i) => {
-  const t = i / 71;
+const BANNER_DOTS = Array.from({ length: 64 }, (_, i) => {
+  const t = i / 63;
   const x = 14 + t * 372;
   const curveY = 175 - Math.pow(t, 2.15) * 145;
-  const jitter = Math.sin(i * 19.7) * (10 + t * 22);
+  const jitter = Math.sin(i * 19.7) * (9 + t * 20);
   const bgY = 185 - Math.abs(Math.cos(i * 7.3)) * (45 + t * 65);
   return {
     id: i,
     x,
     y: Math.max(12, Math.min(188, curveY + jitter)),
-    r: i % 3 === 0 ? 2.8 : 1.9,
+    r: i % 3 === 0 ? 2.9 : 2.0,
+    delay: `${((i % 12) * 0.28).toFixed(2)}s`,
     bgX: 18 + ((i * 29) % 368),
     bgY: Math.max(18, Math.min(192, bgY)),
   };
@@ -31,19 +32,39 @@ const BANNER_DOTS = Array.from({ length: 72 }, (_, i) => {
 
 export function UpliftDotBanner() {
   return (
-    <div className="relative hidden overflow-hidden rounded-2xl border border-white/10 bg-[#050505] p-4 lg:block">
+    <div className="relative hidden overflow-hidden rounded-2xl border border-white/10 bg-[#050505] p-5 lg:block">
       <svg viewBox="0 0 400 200" className="h-48 w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="liftAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#10E59A" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#10E59A" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
         {BANNER_DOTS.map((d) => (
-          <circle key={`bg-${d.id}`} cx={d.bgX} cy={d.bgY} r={1.8} fill="#3f3f46" opacity="0.55" />
+          <circle
+            key={`bg-${d.id}`}
+            cx={d.bgX}
+            cy={d.bgY}
+            r={1.7}
+            fill="#52525b"
+            opacity="0.45"
+          />
         ))}
+
+        <path
+          d="M 14 175 Q 220 155 386 28 L 386 190 L 14 190 Z"
+          fill="url(#liftAreaGrad)"
+        />
+
         <path
           d="M 14 175 Q 220 155 386 28"
           stroke="#10E59A"
-          strokeWidth="1.2"
-          strokeDasharray="3 4"
+          strokeWidth="2"
           fill="none"
-          opacity="0.7"
+          className="animate-draw-curve"
         />
+
         {BANNER_DOTS.map((d) => (
           <circle
             key={`fg-${d.id}`}
@@ -51,13 +72,21 @@ export function UpliftDotBanner() {
             cy={d.y}
             r={d.r}
             fill="#10E59A"
-            opacity={0.45 + (d.x / 400) * 0.55}
+            className="animate-dot-pulse"
+            style={{ animationDelay: d.delay }}
           />
         ))}
       </svg>
-      <div className="mt-2 flex items-center justify-between text-[11px] text-neutral-500">
-        <span>Noise / Non-persuadable users</span>
-        <span className="text-[#10E59A]">Persuadable lift curve</span>
+
+      <div className="mt-3 flex items-center justify-between gap-4 border-t border-white/5 pt-3 text-xs">
+        <span className="inline-flex items-center gap-1.5 text-neutral-400">
+          <span className="h-2 w-2 rounded-full bg-zinc-500" />
+          Would buy or skip anyway (Don&apos;t spend)
+        </span>
+        <span className="inline-flex items-center gap-1.5 font-medium text-[#10E59A]">
+          <span className="h-2 w-2 rounded-full bg-[#10E59A]" />
+          Buys because of offer (Target here)
+        </span>
       </div>
     </div>
   );

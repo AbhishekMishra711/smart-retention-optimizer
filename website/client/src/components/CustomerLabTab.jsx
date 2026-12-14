@@ -125,13 +125,13 @@ export default function CustomerLabTab() {
   return (
     <div className="space-y-8 py-6">
       <div className="border-b border-white/10 pb-6">
-        <div className="font-mono text-xs text-neutral-500">CUSTOMER SCORER</div>
+        <div className="font-mono text-xs text-neutral-500">CHECK CUSTOMER</div>
         <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
-          Cohort Explorer &amp; Live Uplift Scorer
+          Should You Send This Customer an Offer?
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
-          Inspect real customers from the test cohort or enter any custom profile to classify which
-          of the 4 causal outcomes they belong to.
+          Click any real customer below or enter your own customer details to see whether an offer
+          will actually make them buy more—or waste money.
         </p>
       </div>
 
@@ -220,13 +220,13 @@ export default function CustomerLabTab() {
                   </p>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 font-mono text-[11px] font-medium ${
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     selected.recommended_action === "SEND_OFFER"
                       ? "bg-emerald-500/15 text-emerald-400"
                       : "bg-rose-500/15 text-rose-400"
                   }`}
                 >
-                  {selected.recommended_action}
+                  {selected.recommended_action === "SEND_OFFER" ? "Send Offer" : "Skip Offer"}
                 </span>
               </div>
 
@@ -356,10 +356,10 @@ export default function CustomerLabTab() {
               <button
                 type="submit"
                 disabled={scoring}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-black transition hover:bg-neutral-200 disabled:opacity-60"
               >
                 {scoring && <Loader2 className="h-4 w-4 animate-spin" />}
-                {scoring ? "Scoring profile..." : "Score Customer Uplift"}
+                {scoring ? "Checking customer..." : "Check This Customer"}
               </button>
             </form>
 
@@ -379,13 +379,13 @@ export default function CustomerLabTab() {
                     )}
                   </div>
                   <span
-                    className={`rounded-full px-3 py-1 font-mono text-[11px] font-medium ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
                       customPred.recommended_action === "SEND_OFFER"
                         ? "bg-emerald-500/15 text-emerald-400"
                         : "bg-rose-500/15 text-rose-400"
                     }`}
                   >
-                    {customPred.recommended_action}
+                    {customPred.recommended_action === "SEND_OFFER" ? "Send Offer" : "Skip Offer"}
                   </span>
                 </div>
 

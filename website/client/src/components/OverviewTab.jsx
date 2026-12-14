@@ -14,6 +14,13 @@ import { ArrowRight } from "lucide-react";
 import { formatCurrencyDelta, formatPercentDelta } from "../format";
 import { UpliftDotBanner } from "./RetentionLogo";
 
+const QUADRANT_LABELS = {
+  Persuadables: "Need a nudge -> Send Offer",
+  "Sure Things": "Buy anyway -> Skip Offer",
+  "Lost Causes": "Won't buy -> Skip Offer",
+  "Sleeping Dogs": "Annoyed by promos -> Never disturb",
+};
+
 export default function OverviewTab({ overview, onNavigate }) {
   if (!overview) {
     return (
@@ -25,70 +32,71 @@ export default function OverviewTab({ overview, onNavigate }) {
 
   const {
     experiment_audit: audit,
-    conversion_leaderboard: convBoard,
     spend_leaderboard: spendBoard,
     quadrant_summary: quadrants,
     shap_drivers: shapDrivers,
     policy_comparison: policies,
   } = overview;
 
-  const bestConv = convBoard[0];
-  const bestSpend = spendBoard[0];
+  const bestSpend =
+    spendBoard.find((m) => m.model === overview.best_spend_model) || spendBoard[0];
+  const propSpend = spendBoard.find((m) => m.model === "Spend_Propensity");
+
   const up = policies.uplift_optimizer;
   const prop = policies.propensity_baseline;
   const sendAll = policies.send_to_everyone;
 
-  const qiniChartData = bestConv.curve.map((pt, idx) => {
-    const propPt = convBoard.find((m) => m.model === "Propensity_Baseline")?.curve[idx];
+  const spendCurveData = bestSpend.curve.map((pt, idx) => {
+    const propPt = propSpend?.curve[idx];
     return {
       pct: `${Math.round(pt.fraction * 100)}%`,
-      Uplift_Model: pt.model_gain,
-      Propensity_Model: propPt ? propPt.model_gain : null,
+      Our_Smart_AI: pt.model_gain,
+      Old_Style_AI: propPt ? propPt.model_gain : null,
       Random_Pick: pt.random_gain,
     };
   });
 
   const policyChartData = [
-    { name: "Uplift Optimizer", net_profit: up.net_profit },
-    { name: "Propensity Baseline", net_profit: prop.net_profit },
-    { name: "Send to Everyone", net_profit: sendAll.net_profit },
+    { name: "Our Smart AI", net_profit: up.net_profit },
+    { name: "Old-Style AI", net_profit: prop.net_profit },
+    { name: "Message Everyone", net_profit: sendAll.net_profit },
   ];
 
   return (
-    <div className="space-y-20 py-10">
+    <div className="space-y-20 py-10 animate-fade-up">
       <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-7">
-          <div className="font-mono text-xs text-neutral-500">
-            CAUSAL UPLIFT &amp; DECISION ENGINE
-          </div>
+          <div className="font-mono text-xs text-[#10E59A]">SMART CAMPAIGN TARGETING</div>
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-5xl">
             Stop paying customers who would buy anyway.
           </h1>
           <p className="text-base leading-relaxed text-neutral-400">
-            Old-school AI predicts <span className="text-neutral-200">who might buy</span>. This
-            system measures{" "}
+            Old-style AI only guesses <span className="text-neutral-200">who might buy</span>. This
+            system finds{" "}
             <span className="text-neutral-200">
               whose mind actually changes because of a discount or email
             </span>{" "}
-            (called <span className="font-mono text-neutral-200">Causal Uplift</span>), using{" "}
-            {audit.n_total.toLocaleString()} real randomized experiment records to maximize profit
-            under your budget.
+            (Causal Uplift), trained on {audit.n_total.toLocaleString()} real store experiment records
+            so every marketing dollar earns real profit.
           </p>
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3.5 pt-3">
             <button
               onClick={() => onNavigate("/simulator")}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200"
+              className="inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-bold tracking-tight text-black shadow-lg shadow-white/10 transition hover:scale-[1.02] hover:bg-neutral-200"
             >
-              Open Budget Simulator <ArrowRight className="h-4 w-4" />
+              Plan Campaign Budget <ArrowRight className="h-4 w-4 stroke-[2.5]" />
             </button>
             <button
               onClick={() => onNavigate("/customers")}
-              className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-neutral-200 transition hover:border-white/40 hover:text-white"
+              className="rounded-full border border-white/30 bg-white/[0.04] px-6 py-3.5 text-sm font-bold tracking-tight text-white transition hover:border-white/60 hover:bg-white/[0.09]"
             >
-              Score a Customer
+              Check One Customer
             </button>
           </div>
+          <p className="text-xs text-neutral-500">
+            Try testing different budgets live, or check if a single customer should receive an offer.
+          </p>
         </div>
 
         <div className="lg:col-span-5">
@@ -98,42 +106,41 @@ export default function OverviewTab({ overview, onNavigate }) {
 
       <section className="grid grid-cols-1 gap-4 border-t border-white/10 pt-10 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/20 bg-[#0d0d0d] p-6">
-          <div className="text-xs text-neutral-400">
-            SMART TARGETING (UPLIFT OPTIMIZER · $500 BUDGET)
+          <div className="text-xs font-medium text-neutral-400">
+            OUR SMART AI (UPLIFT · $500 BUDGET)
           </div>
           <div className="mt-2 text-3xl font-semibold tracking-tight text-emerald-400">
             {formatCurrencyDelta(up.net_profit)}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-neutral-400">
-            {formatPercentDelta(up.roi_pct, 2, true)} return on investment across{" "}
-            {up.n_targeted.toLocaleString()} targeted customers. Spends only on users who need a
-            nudge to buy.
+            {formatPercentDelta(up.roi_pct, 2, true)} return across {up.n_targeted.toLocaleString()}{" "}
+            targeted buyers. Spends only on customers who need an offer to buy.
           </p>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
-          <div className="text-xs text-neutral-400">
-            OLD-STYLE MODEL (PROPENSITY BASELINE)
+          <div className="text-xs font-medium text-neutral-400">
+            OLD-STYLE AI (PROPENSITY BASELINE)
           </div>
           <div className="mt-2 text-3xl font-semibold tracking-tight text-white">
             {formatCurrencyDelta(prop.net_profit)}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-neutral-400">
             {formatPercentDelta(prop.roi_pct, 2, true)} return across{" "}
-            {prop.n_targeted.toLocaleString()} customers. Wastes offers on loyal buyers who would
-            order anyway.
+            {prop.n_targeted.toLocaleString()} buyers. Wastes discounts on regulars who would buy
+            anyway.
           </p>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
-          <div className="text-xs text-neutral-400">NO AI (SEND TO EVERYONE)</div>
+          <div className="text-xs font-medium text-neutral-400">NO AI (MESSAGE EVERYONE)</div>
           <div className="mt-2 text-3xl font-semibold tracking-tight text-rose-400">
             {formatCurrencyDelta(sendAll.net_profit)}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-neutral-400">
-            {formatPercentDelta(sendAll.roi_pct, 2, true)} return across all{" "}
-            {sendAll.n_targeted.toLocaleString()} users. Campaign cost outweighs the extra profit
-            gained.
+            {formatPercentDelta(sendAll.roi_pct, 2, true)} return across{" "}
+            {sendAll.n_targeted.toLocaleString()} customers. Sending to everyone costs more than it
+            earns.
           </p>
         </div>
       </section>
@@ -141,11 +148,11 @@ export default function OverviewTab({ overview, onNavigate }) {
       <section className="grid grid-cols-1 gap-8 border-t border-white/10 pt-12 lg:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
           <h3 className="text-base font-medium text-white">
-            1. Net Profit Comparison ($)
+            1. Profit Made With a $500 Budget ($)
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-            Real money earned minus campaign cost on 10,654 test customers ($500 budget, $0.25 per
-            email, 45% product profit margin). Above zero means profit; below zero means loss.
+            Real profit earned minus contact cost on 10,654 test customers ($0.25/email, 45%
+            margin). Above zero = profit; below zero = loss.
           </p>
           <div className="mt-5 h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -161,7 +168,7 @@ export default function OverviewTab({ overview, onNavigate }) {
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="net_profit" radius={[6, 6, 0, 0]}>
+                <Bar dataKey="net_profit" radius={[6, 6, 0, 0]} animationDuration={1000}>
                   {policyChartData.map((entry) => (
                     <Cell
                       key={entry.name}
@@ -176,16 +183,16 @@ export default function OverviewTab({ overview, onNavigate }) {
 
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
           <h3 className="text-base font-medium text-white">
-            2. Targeting Accuracy Curve (Qini Curve · {bestConv.model})
+            2. Extra Revenue Captured (Qini Curve · {bestSpend.model})
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-            Measures how many extra orders you capture as you contact the top 0% to 100% ranked
-            customers. Higher above the dashed random line means smarter ranking (Qini Score ={" "}
-            {bestConv.qini_coefficient} vs {convBoard.find((m) => m.model === "Propensity_Baseline")?.qini_coefficient} for Propensity).
+            Shows extra dollars gained as you contact the top 0% to 100% ranked customers. Higher
+            above the dashed line means smarter picking (Score = {bestSpend.qini_coefficient} vs{" "}
+            {propSpend?.qini_coefficient} for Old-Style AI).
           </p>
           <div className="mt-5 h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={qiniChartData}>
+              <AreaChart data={spendCurveData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" />
                 <XAxis dataKey="pct" stroke="#737373" fontSize={11} />
                 <YAxis stroke="#737373" fontSize={11} />
@@ -199,18 +206,20 @@ export default function OverviewTab({ overview, onNavigate }) {
                 />
                 <Area
                   type="monotone"
-                  dataKey="Uplift_Model"
+                  dataKey="Our_Smart_AI"
                   stroke="#10E59A"
                   fill="#10E59A"
-                  fillOpacity={0.1}
+                  fillOpacity={0.12}
                   strokeWidth={2.5}
+                  animationDuration={1200}
                 />
                 <Area
                   type="monotone"
-                  dataKey="Propensity_Model"
+                  dataKey="Old_Style_AI"
                   stroke="#737373"
                   fill="none"
                   strokeWidth={1.8}
+                  animationDuration={1200}
                 />
                 <Area
                   type="monotone"
@@ -226,13 +235,13 @@ export default function OverviewTab({ overview, onNavigate }) {
 
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
           <h3 className="text-base font-medium text-white">
-            3. Why the Model Picks Someone (SHAP Feature Drivers)
+            3. What Makes a Customer Respond? (SHAP Drivers)
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-            Shows which customer habits matter most when deciding if an email helps.{" "}
-            <span className="font-mono text-neutral-200">spend_velocity</span> (how fast they spend
-            per month) and <span className="font-mono text-neutral-200">history</span> (total past
-            spend) are the strongest signals.
+            Top customer habits that decide if an offer helps:{" "}
+            <span className="font-mono text-neutral-200">spend_velocity</span> (monthly spend pace)
+            and <span className="font-mono text-neutral-200">history</span> (past spend) matter
+            most.
           </p>
           <div className="mt-5 h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -254,7 +263,12 @@ export default function OverviewTab({ overview, onNavigate }) {
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="mean_abs_shap" fill="#10E59A" radius={[0, 4, 4, 0]} />
+                <Bar
+                  dataKey="mean_abs_shap"
+                  fill="#10E59A"
+                  radius={[0, 4, 4, 0]}
+                  animationDuration={1000}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -263,28 +277,26 @@ export default function OverviewTab({ overview, onNavigate }) {
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6 flex flex-col justify-between">
           <div>
             <h3 className="text-base font-medium text-white">
-              4. Customer Groups &amp; Data Fairness Check
+              4. The 4 Customer Types &amp; Fairness Check
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-              Data check passed (SRM p={audit.srm_p_value}, max |SMD|={audit.max_abs_smd})—proving
-              treated and control groups were fairly randomized. Spend is predicted via{" "}
-              <span className="font-mono text-white">{bestSpend.model}</span> (Qini{" "}
-              {bestSpend.qini_coefficient}).
+              Data fairness check passed (SRM p={audit.srm_p_value}, max imbalance{" "}
+              {audit.max_abs_smd})—proving the email vs. no-email groups were truly random.
             </p>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
             {quadrants.map((q) => (
-              <div
-                key={q.quadrant}
-                className="rounded-xl border border-white/10 bg-black p-4"
-              >
+              <div key={q.quadrant} className="rounded-xl border border-white/10 bg-black p-4">
                 <div className="text-xs font-medium text-white">{q.quadrant}</div>
-                <div className="mt-1 font-mono text-lg font-semibold text-neutral-200">
+                <div className="text-[11px] text-neutral-500">
+                  {QUADRANT_LABELS[q.quadrant] || ""}
+                </div>
+                <div className="mt-1.5 font-mono text-lg font-semibold text-neutral-200">
                   {q.customers.toLocaleString()}
                 </div>
                 <div className="mt-1 font-mono text-[11px] text-neutral-500">
-                  Buy Lift {formatPercentDelta(q.avg_pred_conv_uplift)} · Spend Lift{" "}
+                  Buy {formatPercentDelta(q.avg_pred_conv_uplift)} · Spend{" "}
                   {formatCurrencyDelta(q.avg_pred_spend_uplift)}
                 </div>
               </div>

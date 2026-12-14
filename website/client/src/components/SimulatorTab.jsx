@@ -109,14 +109,14 @@ export default function SimulatorTab() {
     <div className="space-y-8 py-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="max-w-2xl">
-          <div className="font-mono text-xs text-neutral-500">CAMPAIGN ALLOCATOR</div>
+          <div className="font-mono text-xs text-neutral-500">CAMPAIGN BUDGET PLANNER</div>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
-            Budget &amp; ROI Simulator
+            Plan Your Marketing Budget &amp; Profit
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-            Enter your monthly budget, cost per offer, and product profit margin. The optimizer
-            picks only profitable customers within your budget and compares real test profit against
-            an old-style buyer predictor (Propensity) and sending to everyone.
+            Enter how much you can spend, the cost per offer, and your product profit margin. Our AI
+            picks only profitable customers within your budget and compares real profit against
+            old-style buyer prediction (Propensity) and messaging everyone.
           </p>
         </div>
         {lastRunAt && (
@@ -220,10 +220,10 @@ export default function SimulatorTab() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-black transition hover:bg-neutral-200 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? "Calculating allocation..." : "Run Simulation"}
+              {loading ? "Calculating best plan..." : "Calculate Best Profit"}
             </button>
 
             <div className="grid grid-cols-2 gap-2">
