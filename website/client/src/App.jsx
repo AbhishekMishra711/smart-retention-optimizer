@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import CopilotDrawer from "./components/CopilotDrawer";
 import CustomerLabTab from "./components/CustomerLabTab";
 import { ContactPage, NotFoundPage, PrivacyPage } from "./components/FooterPages";
 import OverviewTab from "./components/OverviewTab";
@@ -16,8 +15,8 @@ const NAV_ITEMS = [
 export default function App() {
   const [route, setRoute] = useState(() => window.location.pathname || "/");
   const [overview, setOverview] = useState(null);
-  const [status, setStatus] = useState({ ok: false, mongo: false });
   const [error, setError] = useState(null);
+  const [scrollPct, setScrollPct] = useState(0);
 
   const navigate = (path) => {
     if (path !== route) {
@@ -34,15 +33,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      setScrollPct(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [route]);
+
+  useEffect(() => {
     api
       .getOverview()
       .then(setOverview)
       .catch((err) => setError(err.message));
-
-    api
-      .getHealth()
-      .then((h) => setStatus({ ok: h.status === "ok", mongo: h.mongo }))
-      .catch(() => setStatus({ ok: false, mongo: false }));
   }, []);
 
   const renderPage = () => {
@@ -67,11 +71,15 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-black text-white">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-black/85 backdrop-blur-md">
+        <div
+          className="h-[2px] bg-[#10E59A] transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollPct}%` }}
+        />
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-8">
             <button
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-white"
+              className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-white transition hover:opacity-85"
             >
               <RetentionMark className="h-6 w-6" />
               <span>Retention</span>
@@ -94,16 +102,12 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 text-neutral-400">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  status.ok ? "bg-emerald-400" : "bg-amber-400"
-                }`}
-              />
-              {status.ok ? "ML Online" : "Connecting"}
-            </span>
-          </div>
+          <button
+            onClick={() => navigate("/simulator")}
+            className="hidden rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-white/40 hover:text-white sm:inline-flex"
+          >
+            Try Planner
+          </button>
         </div>
 
         <div className="flex gap-5 overflow-x-auto border-t border-white/5 px-6 py-2.5 sm:hidden">
@@ -124,8 +128,7 @@ export default function App() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6">
         {error && (
           <div className="mt-6 rounded-2xl border border-rose-500/30 bg-rose-950/20 p-4 text-sm text-rose-300">
-            Could not reach backend ({error}). Start ml-service (port 8000) and website/server (port
-            5000).
+            Could not reach backend ({error}). Please verify the server and ML service are online.
           </div>
         )}
         {renderPage()}
@@ -139,31 +142,29 @@ export default function App() {
               <span>Retention</span>
             </div>
             <p className="mt-1 text-xs text-neutral-500">
-              Causal Uplift &amp; Budget Optimization Engine · Hillstrom RCT Benchmark
+              Causal Uplift &amp; Budget Optimization Engine · Built by Abhishek Mishra
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs text-neutral-400">
-            <button onClick={() => navigate("/")} className="hover:text-white">
+            <button onClick={() => navigate("/")} className="transition hover:text-white">
               Overview
             </button>
-            <button onClick={() => navigate("/simulator")} className="hover:text-white">
+            <button onClick={() => navigate("/simulator")} className="transition hover:text-white">
               Budget Planner
             </button>
-            <button onClick={() => navigate("/customers")} className="hover:text-white">
+            <button onClick={() => navigate("/customers")} className="transition hover:text-white">
               Check Customer
             </button>
-            <button onClick={() => navigate("/contact")} className="hover:text-white">
+            <button onClick={() => navigate("/contact")} className="transition hover:text-white">
               Contact Me
             </button>
-            <button onClick={() => navigate("/privacy")} className="hover:text-white">
+            <button onClick={() => navigate("/privacy")} className="transition hover:text-white">
               Privacy Policy
             </button>
           </div>
         </div>
       </footer>
-
-      <CopilotDrawer />
     </div>
   );
 }

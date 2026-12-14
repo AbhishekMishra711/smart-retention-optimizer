@@ -1,7 +1,7 @@
 export function ContactPage() {
   return (
-    <div className="mx-auto max-w-2xl space-y-6 py-12">
-      <div className="font-mono text-xs text-neutral-500">CONTACT</div>
+    <div className="mx-auto max-w-2xl space-y-6 py-14">
+      <div className="font-mono text-xs text-[#10E59A]">CONTACT</div>
       <h1 className="text-3xl font-semibold tracking-tight text-white">Get in touch</h1>
       <p className="text-sm leading-relaxed text-neutral-400">
         Built by <span className="text-white">Abhishek Mishra</span> (Final Year Engineering — AI
@@ -17,19 +17,33 @@ export function ContactPage() {
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <span className="text-neutral-400">Email</span>
           <a
-            href="mailto:abhishekmishra@example.com"
+            href="mailto:exxo.work@gmail.com"
             className="font-mono text-neutral-200 underline underline-offset-4 hover:text-white"
           >
-            abhishekmishra@example.com
+            exxo.work@gmail.com
           </a>
         </div>
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <span className="text-neutral-400">GitHub</span>
-          <span className="font-mono text-neutral-300">github.com/abhishek-mishra</span>
+          <a
+            href="https://github.com/AbhishekMishra711"
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono text-neutral-200 underline underline-offset-4 hover:text-white"
+          >
+            github.com/abhishekmishra711
+          </a>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-neutral-400">LinkedIn</span>
-          <span className="font-mono text-neutral-300">linkedin.com/in/abhishek-mishra</span>
+          <a
+            href="https://www.linkedin.com/in/abhishek-mishra-5a5b872b5/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono text-neutral-200 underline underline-offset-4 hover:text-white"
+          >
+            linkedin.com/in/abhishek-mishra-5a5b872b5
+          </a>
         </div>
       </div>
     </div>
@@ -38,8 +52,8 @@ export function ContactPage() {
 
 export function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-2xl space-y-6 py-12">
-      <div className="font-mono text-xs text-neutral-500">PRIVACY POLICY</div>
+    <div className="mx-auto max-w-2xl space-y-6 py-14">
+      <div className="font-mono text-xs text-[#10E59A]">PRIVACY POLICY</div>
       <h1 className="text-3xl font-semibold tracking-tight text-white">
         Data &amp; Privacy Notice
       </h1>
@@ -51,12 +65,12 @@ export function PrivacyPage() {
         </p>
         <p>
           No personal identifying information (names, emails, addresses, or payment credentials) is
-          collected or stored. Inputs entered into the Customer Scorer are evaluated in memory for
+          collected or stored. Inputs entered into the Customer Checker are evaluated in memory for
           real-time prediction only.
         </p>
         <p>
-          Saved simulation plans and assistant queries are stored solely in your configured MongoDB
-          database or local fallback store for session continuity.
+          Saved budget plans are stored solely in the configured MongoDB database for session
+          continuity.
         </p>
       </div>
     </div>
