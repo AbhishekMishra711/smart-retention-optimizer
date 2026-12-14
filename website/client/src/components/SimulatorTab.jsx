@@ -52,12 +52,6 @@ export default function SimulatorTab() {
   };
 
   useEffect(() => {
-    runSimulation({
-      monthly_budget: 500,
-      offer_cost: 0.25,
-      gross_margin: 0.35,
-      exclude_sleeping_dogs: true,
-    });
     loadSaved();
   }, []);
 
@@ -315,7 +309,30 @@ export default function SimulatorTab() {
         </form>
 
         <div className="lg:col-span-8 space-y-6">
-          {sim && (
+          {!sim ? (
+            <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#0d0d0d] p-10 text-center">
+              {loading ? (
+                <div className="flex items-center gap-2.5 text-sm text-neutral-300">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#10E59A]" />
+                  Calculating best campaign allocation...
+                </div>
+              ) : (
+                <div className="max-w-md space-y-3">
+                  <div className="text-xs font-semibold tracking-wider text-[#10E59A] uppercase">
+                    Ready to simulate
+                  </div>
+                  <h3 className="text-xl font-semibold text-white">
+                    Your live profit results will appear here
+                  </h3>
+                  <p className="text-sm leading-relaxed text-neutral-400">
+                    Set your monthly budget, cost per offer, and profit margin on the left, then
+                    click <span className="font-semibold text-white">Calculate Best Profit</span>{" "}
+                    to compare strategies and view your target customer list.
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
             <>
               <div className="rounded-2xl border border-white/15 bg-[#0d0d0d] px-5 py-4 text-sm text-neutral-300">
                 At{" "}
@@ -411,54 +428,56 @@ export default function SimulatorTab() {
             </>
           )}
 
-          <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-medium text-white">
-                  Who Should Receive the Offer (Top 25)
-                </h3>
-                <p className="text-xs text-neutral-500">
-                  Ranked from highest profit to lowest. Click Export CSV to download all selected
-                  customers.
-                </p>
+          {sim && (
+            <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-medium text-white">
+                    Who Should Receive the Offer (Top 25)
+                  </h3>
+                  <p className="text-xs text-neutral-500">
+                    Ranked from highest profit to lowest. Click Export CSV to download all selected
+                    customers.
+                  </p>
+                </div>
+              </div>
+
+              <div className="max-h-72 overflow-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 border-b border-white/10 bg-[#0d0d0d] text-neutral-500">
+                    <tr>
+                      <th className="py-2 pr-3 font-medium">ID</th>
+                      <th className="py-2 pr-3 font-medium">Last Order</th>
+                      <th className="py-2 pr-3 font-medium">Past Spend</th>
+                      <th className="py-2 pr-3 font-medium">Channel</th>
+                      <th className="py-2 pr-3 font-medium">Buy Chance Lift</th>
+                      <th className="py-2 pr-3 font-medium">Extra Spend</th>
+                      <th className="py-2 font-medium">Est. Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5 text-neutral-300">
+                    {(sim?.top_targets || []).map((row) => (
+                      <tr key={row.customer_id} className="hover:bg-white/[0.03]">
+                        <td className="py-2.5 pr-3 font-mono text-white">#{row.customer_id}</td>
+                        <td className="py-2.5 pr-3">{row.recency}m</td>
+                        <td className="py-2.5 pr-3">${row.history.toFixed(0)}</td>
+                        <td className="py-2.5 pr-3">{row.channel}</td>
+                        <td className={`py-2.5 pr-3 font-mono ${deltaColorClass(row.pred_conv_uplift)}`}>
+                          {formatPercentDelta(row.pred_conv_uplift)}
+                        </td>
+                        <td className={`py-2.5 pr-3 font-mono ${deltaColorClass(row.pred_spend_uplift)}`}>
+                          {formatCurrencyDelta(row.pred_spend_uplift)}
+                        </td>
+                        <td className={`py-2.5 font-mono font-medium ${deltaColorClass(row.expected_net_profit)}`}>
+                          {formatCurrencyDelta(row.expected_net_profit)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
-
-            <div className="max-h-72 overflow-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 border-b border-white/10 bg-[#0d0d0d] text-neutral-500">
-                  <tr>
-                    <th className="py-2 pr-3 font-medium">ID</th>
-                    <th className="py-2 pr-3 font-medium">Last Order</th>
-                    <th className="py-2 pr-3 font-medium">Past Spend</th>
-                    <th className="py-2 pr-3 font-medium">Channel</th>
-                    <th className="py-2 pr-3 font-medium">Buy Chance Lift</th>
-                    <th className="py-2 pr-3 font-medium">Extra Spend</th>
-                    <th className="py-2 font-medium">Est. Profit</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5 text-neutral-300">
-                  {(sim?.top_targets || []).map((row) => (
-                    <tr key={row.customer_id} className="hover:bg-white/[0.03]">
-                      <td className="py-2.5 pr-3 font-mono text-white">#{row.customer_id}</td>
-                      <td className="py-2.5 pr-3">{row.recency}m</td>
-                      <td className="py-2.5 pr-3">${row.history.toFixed(0)}</td>
-                      <td className="py-2.5 pr-3">{row.channel}</td>
-                      <td className={`py-2.5 pr-3 font-mono ${deltaColorClass(row.pred_conv_uplift)}`}>
-                        {formatPercentDelta(row.pred_conv_uplift)}
-                      </td>
-                      <td className={`py-2.5 pr-3 font-mono ${deltaColorClass(row.pred_spend_uplift)}`}>
-                        {formatCurrencyDelta(row.pred_spend_uplift)}
-                      </td>
-                      <td className={`py-2.5 font-mono font-medium ${deltaColorClass(row.expected_net_profit)}`}>
-                        {formatCurrencyDelta(row.expected_net_profit)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          )}
 
           {savedList.length > 0 && (
             <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">

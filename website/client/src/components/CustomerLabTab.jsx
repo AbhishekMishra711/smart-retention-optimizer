@@ -139,9 +139,15 @@ export default function CustomerLabTab() {
     }
   };
 
-  useEffect(() => {
-    runScore();
-  }, []);
+  const handleInspect = async (id) => {
+    setInspectLoading(true);
+    try {
+      const res = await api.inspectCustomer(id);
+      setSelected(res);
+    } finally {
+      setInspectLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!showBrowser) return;
@@ -157,16 +163,6 @@ export default function CustomerLabTab() {
       })
       .finally(() => setListLoading(false));
   }, [showBrowser, quadrant]);
-
-  const handleInspect = async (id) => {
-    setInspectLoading(true);
-    try {
-      const res = await api.inspectCustomer(id);
-      setSelected(res);
-    } finally {
-      setInspectLoading(false);
-    }
-  };
 
   const applySample = (sample) => {
     setRecencyInput(sample.recency);
@@ -315,8 +311,27 @@ export default function CustomerLabTab() {
 
         <div className="lg:col-span-6 rounded-2xl border border-white/15 bg-[#0d0d0d] p-6 flex flex-col justify-between">
           {!customPred ? (
-            <div className="flex h-full items-center justify-center py-16 text-sm text-neutral-500">
-              {scoring ? "Running model inference..." : "Submit a profile to see recommendation."}
+            <div className="flex h-full min-h-[280px] flex-col items-center justify-center px-6 py-12 text-center">
+              {scoring ? (
+                <div className="flex items-center gap-2.5 text-sm text-neutral-300">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#10E59A]" />
+                  Checking customer profile...
+                </div>
+              ) : (
+                <div className="max-w-sm space-y-2.5">
+                  <div className="text-xs font-semibold tracking-wider text-[#10E59A] uppercase">
+                    Ready to check
+                  </div>
+                  <h3 className="text-lg font-semibold text-white">
+                    Live customer result will appear here
+                  </h3>
+                  <p className="text-xs leading-relaxed text-neutral-400">
+                    Enter customer details on the left and click{" "}
+                    <span className="font-semibold text-white">Check This Customer</span> — or
+                    click any of the 4 outcome cards below to try a sample profile.
+                  </p>
+                </div>
+              )}
             </div>
           ) : (
             <div className={`space-y-5 transition-opacity ${scoring ? "opacity-50" : "opacity-100"}`}>
