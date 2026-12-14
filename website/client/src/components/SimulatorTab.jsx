@@ -6,7 +6,7 @@ import { deltaColorClass, formatCurrencyDelta, formatPercentDelta } from "../for
 export default function SimulatorTab() {
   const [budgetStr, setBudgetStr] = useState("500");
   const [costStr, setCostStr] = useState("0.25");
-  const [marginStr, setMarginStr] = useState("45");
+  const [marginStr, setMarginStr] = useState("35");
   const [excludeSleepingDogs, setExcludeSleepingDogs] = useState(true);
 
   const [sim, setSim] = useState(null);
@@ -17,11 +17,12 @@ export default function SimulatorTab() {
   const [savedOk, setSavedOk] = useState(false);
   const [error, setError] = useState(null);
   const [lastRunAt, setLastRunAt] = useState(null);
+  const [dirty, setDirty] = useState(false);
 
   const parsedParams = () => ({
     monthly_budget: Math.max(1, Number(budgetStr) || 500),
     offer_cost: Math.max(0.01, Number(costStr) || 0.25),
-    gross_margin: Math.min(1, Math.max(0.01, (Number(marginStr) || 45) / 100)),
+    gross_margin: Math.min(1, Math.max(0.01, (Number(marginStr) || 35) / 100)),
     exclude_sleeping_dogs: excludeSleepingDogs,
   });
 
@@ -32,6 +33,7 @@ export default function SimulatorTab() {
     try {
       const res = await api.simulateBudget({ ...p, limit: 25 });
       setSim(res);
+      setDirty(false);
       setLastRunAt(new Date().toLocaleTimeString());
     } catch (err) {
       setError(err.message);
@@ -53,7 +55,7 @@ export default function SimulatorTab() {
     runSimulation({
       monthly_budget: 500,
       offer_cost: 0.25,
-      gross_margin: 0.45,
+      gross_margin: 0.35,
       exclude_sleeping_dogs: true,
     });
     loadSaved();
@@ -101,29 +103,38 @@ export default function SimulatorTab() {
     }
   };
 
+  const previewBudget = Math.max(1, Number(budgetStr) || 500);
+  const previewCost = Math.max(0.01, Number(costStr) || 0.25);
+  const maxReachable = Math.floor(previewBudget / previewCost);
+
   const up = sim?.policies?.uplift_optimizer;
   const pr = sim?.policies?.propensity_baseline;
   const all = sim?.policies?.send_to_everyone;
+  const profitEdgeVsOld = up && pr ? up.net_profit - pr.net_profit : 0;
 
   return (
     <div className="space-y-8 py-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="max-w-2xl">
-          <div className="font-mono text-xs text-neutral-500">CAMPAIGN BUDGET PLANNER</div>
+          <div className="font-mono text-xs text-[#10E59A]">CAMPAIGN BUDGET PLANNER</div>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
             Plan Your Marketing Budget &amp; Profit
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-            Enter how much you can spend, the cost per offer, and your product profit margin. Our AI
-            picks only profitable customers within your budget and compares real profit against
-            old-style buyer prediction (Propensity) and messaging everyone.
+            Enter how much you want to spend, what one email/coupon costs, and your profit margin.
+            Click <span className="text-white">Calculate Best Profit</span> to see how much money
+            our AI earns compared to old-style targeting and messaging everyone.
           </p>
         </div>
-        {lastRunAt && (
-          <div className="font-mono text-xs text-neutral-500">
-            {loading ? "Computing..." : `Updated ${lastRunAt}`}
-          </div>
-        )}
+        <div className="font-mono text-xs text-neutral-500">
+          {loading
+            ? "Calculating..."
+            : dirty
+            ? "Inputs changed — click Calculate Best Profit"
+            : lastRunAt
+            ? `Updated ${lastRunAt}`
+            : ""}
+        </div>
       </div>
 
       {error && (
@@ -141,14 +152,20 @@ export default function SimulatorTab() {
           className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#0d0d0d] p-6 space-y-6 h-fit"
         >
           <div>
-            <div className="flex items-center justify-between text-xs text-neutral-400">
-              <span>Monthly Budget ($)</span>
+            <div className="flex items-center justify-between text-xs">
+              <div>
+                <div className="font-medium text-white">Monthly Budget ($)</div>
+                <div className="text-[11px] text-neutral-500">Total campaign spend limit</div>
+              </div>
               <input
                 type="text"
                 inputMode="decimal"
                 value={budgetStr}
-                onChange={(e) => setBudgetStr(e.target.value)}
-                className="w-24 rounded-lg border border-white/15 bg-black px-2.5 py-1 text-right font-mono text-sm text-white focus:border-white/40 focus:outline-none"
+                onChange={(e) => {
+                  setBudgetStr(e.target.value);
+                  setDirty(true);
+                }}
+                className="w-24 rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-right font-mono text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <input
@@ -157,20 +174,29 @@ export default function SimulatorTab() {
               max="2500"
               step="50"
               value={Math.min(2500, Math.max(100, Number(budgetStr) || 500))}
-              onChange={(e) => setBudgetStr(e.target.value)}
+              onChange={(e) => {
+                setBudgetStr(e.target.value);
+                setDirty(true);
+              }}
               className="mt-3 w-full accent-white"
             />
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-xs text-neutral-400">
-              <span>Offer / Contact Cost ($)</span>
+            <div className="flex items-center justify-between text-xs">
+              <div>
+                <div className="font-medium text-white">Cost Per Offer ($)</div>
+                <div className="text-[11px] text-neutral-500">Cost to message 1 customer</div>
+              </div>
               <input
                 type="text"
                 inputMode="decimal"
                 value={costStr}
-                onChange={(e) => setCostStr(e.target.value)}
-                className="w-24 rounded-lg border border-white/15 bg-black px-2.5 py-1 text-right font-mono text-sm text-white focus:border-white/40 focus:outline-none"
+                onChange={(e) => {
+                  setCostStr(e.target.value);
+                  setDirty(true);
+                }}
+                className="w-24 rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-right font-mono text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <input
@@ -179,20 +205,29 @@ export default function SimulatorTab() {
               max="2.00"
               step="0.05"
               value={Math.min(2, Math.max(0.1, Number(costStr) || 0.25))}
-              onChange={(e) => setCostStr(e.target.value)}
+              onChange={(e) => {
+                setCostStr(e.target.value);
+                setDirty(true);
+              }}
               className="mt-3 w-full accent-white"
             />
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-xs text-neutral-400">
-              <span>Gross Margin (%)</span>
+            <div className="flex items-center justify-between text-xs">
+              <div>
+                <div className="font-medium text-white">Profit Margin (%)</div>
+                <div className="text-[11px] text-neutral-500">Your profit kept per sale</div>
+              </div>
               <input
                 type="text"
                 inputMode="decimal"
                 value={marginStr}
-                onChange={(e) => setMarginStr(e.target.value)}
-                className="w-24 rounded-lg border border-white/15 bg-black px-2.5 py-1 text-right font-mono text-sm text-white focus:border-white/40 focus:outline-none"
+                onChange={(e) => {
+                  setMarginStr(e.target.value);
+                  setDirty(true);
+                }}
+                className="w-24 rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-right font-mono text-sm text-white focus:border-white/40 focus:outline-none"
               />
             </div>
             <input
@@ -200,21 +235,40 @@ export default function SimulatorTab() {
               min="15"
               max="80"
               step="5"
-              value={Math.min(80, Math.max(15, Number(marginStr) || 45))}
-              onChange={(e) => setMarginStr(e.target.value)}
+              value={Math.min(80, Math.max(15, Number(marginStr) || 35))}
+              onChange={(e) => {
+                setMarginStr(e.target.value);
+                setDirty(true);
+              }}
               className="mt-3 w-full accent-white"
             />
           </div>
 
-          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-black px-4 py-3 text-xs text-neutral-300">
-            <span>Suppress negative-uplift users</span>
+          <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-white/10 bg-black p-3.5 text-xs">
+            <div>
+              <div className="font-medium text-white">Skip customers annoyed by offers</div>
+              <div className="mt-0.5 text-[11px] leading-relaxed text-neutral-500">
+                Blocks negative-uplift users (&ldquo;Sleeping Dogs&rdquo;) whose buying drops if
+                messaged.
+              </div>
+            </div>
             <input
               type="checkbox"
               checked={excludeSleepingDogs}
-              onChange={(e) => setExcludeSleepingDogs(e.target.checked)}
-              className="h-4 w-4 accent-white"
+              onChange={(e) => {
+                setExcludeSleepingDogs(e.target.checked);
+                setDirty(true);
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-white"
             />
           </label>
+
+          <div className="flex items-center justify-between rounded-xl border border-white/5 bg-black/60 px-3.5 py-2 text-xs text-neutral-400">
+            <span>Max customers your budget can reach</span>
+            <span className="font-mono font-semibold text-white">
+              {maxReachable.toLocaleString()}
+            </span>
+          </div>
 
           <div className="space-y-2.5 pt-1">
             <button
@@ -262,49 +316,112 @@ export default function SimulatorTab() {
 
         <div className="lg:col-span-8 space-y-6">
           {sim && (
-            <div
-              className={`grid grid-cols-1 gap-4 sm:grid-cols-3 transition-opacity ${
-                loading ? "opacity-50" : "opacity-100"
-              }`}
-            >
-              {[
-                { label: "UPLIFT OPTIMIZER", data: up, active: true },
-                { label: "PROPENSITY BASELINE", data: pr, active: false },
-                { label: "SEND TO EVERYONE", data: all, active: false },
-              ].map(({ label, data, active }) => (
-                <div
-                  key={label}
-                  className={`rounded-2xl border p-5 ${
-                    active ? "border-white/25 bg-[#121212]" : "border-white/10 bg-[#0d0d0d]"
-                  }`}
-                >
-                  <div className="text-[11px] font-medium text-neutral-400">{label}</div>
+            <>
+              <div className="rounded-2xl border border-white/15 bg-[#0d0d0d] px-5 py-4 text-sm text-neutral-300">
+                At{" "}
+                <span className="font-mono font-semibold text-white">
+                  ${sim.parameters.monthly_budget}
+                </span>{" "}
+                budget,{" "}
+                <span className="font-semibold text-[#10E59A]">Our Smart AI</span> produces{" "}
+                <span className={`font-mono font-semibold ${deltaColorClass(up.net_profit)}`}>
+                  {formatCurrencyDelta(up.net_profit)}
+                </span>{" "}
+                net profit — beating Old-Style AI by{" "}
+                <span className="font-mono font-semibold text-white">
+                  {formatCurrencyDelta(profitEdgeVsOld)}
+                </span>
+                .
+              </div>
+
+              <div
+                className={`grid grid-cols-1 gap-4 sm:grid-cols-3 transition-opacity ${
+                  loading ? "opacity-50" : "opacity-100"
+                }`}
+              >
+                {[
+                  {
+                    label: "OUR SMART AI (UPLIFT)",
+                    badge: "Recommended",
+                    data: up,
+                    active: true,
+                    note: `Generated ${formatCurrencyDelta(up.incremental_spend)} extra sales on $${up.campaign_cost.toFixed(2)} spent.`,
+                  },
+                  {
+                    label: "OLD-STYLE AI (PROPENSITY)",
+                    badge: null,
+                    data: pr,
+                    active: false,
+                    note: `Targeted likely buyers anyway; ${formatCurrencyDelta(pr.incremental_spend)} extra sales on $${pr.campaign_cost.toFixed(2)} spent.`,
+                  },
+                  {
+                    label: "NO AI (SEND TO ALL)",
+                    badge: null,
+                    data: all,
+                    active: false,
+                    note: `Messaged all ${all.n_targeted.toLocaleString()} users for $${all.campaign_cost.toFixed(2)} total cost.`,
+                  },
+                ].map(({ label, badge, data, active, note }) => (
                   <div
-                    className={`mt-2 text-2xl font-semibold tracking-tight ${deltaColorClass(
-                      data.net_profit
-                    )}`}
+                    key={label}
+                    className={`rounded-2xl border p-5 flex flex-col justify-between ${
+                      active ? "border-white/25 bg-[#121212]" : "border-white/10 bg-[#0d0d0d]"
+                    }`}
                   >
-                    {formatCurrencyDelta(data.net_profit)}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-neutral-400">{label}</span>
+                        {badge && (
+                          <span className="rounded-full bg-[#10E59A]/15 px-2 py-0.5 text-[10px] font-medium text-[#10E59A]">
+                            {badge}
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        className={`mt-2 text-2xl font-semibold tracking-tight ${deltaColorClass(
+                          data.net_profit
+                        )}`}
+                      >
+                        {formatCurrencyDelta(data.net_profit)}
+                      </div>
+                      <div className="mt-1 text-[11px] text-neutral-500">
+                        {data.net_profit >= 0 ? "Net Profit" : "Net Loss"} · Return{" "}
+                        {formatPercentDelta(data.roi_pct, 2, true)}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 space-y-2 border-t border-white/10 pt-3 text-xs">
+                      <div className="flex justify-between text-neutral-400">
+                        <span>People Reached</span>
+                        <span className="font-mono text-white">
+                          {data.n_targeted.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-neutral-400">
+                        <span>Extra Sales</span>
+                        <span className="font-mono text-neutral-200">
+                          {formatCurrencyDelta(data.incremental_spend)}
+                        </span>
+                      </div>
+                      <p className="pt-1 text-[11px] leading-relaxed text-neutral-500">{note}</p>
+                    </div>
                   </div>
-                  <div className="mt-2 space-y-1 text-xs text-neutral-400">
-                    <div>ROI: {formatPercentDelta(data.roi_pct, 2, true)}</div>
-                    <div>Targeted: {data.n_targeted.toLocaleString()}</div>
-                    <div>Spend Lift: {formatCurrencyDelta(data.incremental_spend)}</div>
-                    <div>Cost: ${data.campaign_cost.toFixed(2)}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </>
           )}
 
           <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-medium text-white">
-                Prioritized Campaign Targets
-              </h3>
-              <span className="font-mono text-xs text-neutral-500">
-                Top {sim?.top_targets?.length || 0} by expected net profit
-              </span>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-medium text-white">
+                  Who Should Receive the Offer (Top 25)
+                </h3>
+                <p className="text-xs text-neutral-500">
+                  Ranked from highest profit to lowest. Click Export CSV to download all selected
+                  customers.
+                </p>
+              </div>
             </div>
 
             <div className="max-h-72 overflow-auto">
@@ -345,7 +462,7 @@ export default function SimulatorTab() {
 
           {savedList.length > 0 && (
             <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">
-              <h3 className="mb-3 text-sm font-medium text-white">Saved Scenario Snapshots</h3>
+              <h3 className="mb-3 text-sm font-medium text-white">Saved Budget Plans</h3>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {savedList.slice(0, 6).map((item) => (
                   <div
