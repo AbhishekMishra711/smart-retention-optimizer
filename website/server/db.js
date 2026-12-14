@@ -1,25 +1,33 @@
 import mongoose from "mongoose";
 
 let mongoConnected = false;
+let connectPromise = null;
 
 export async function connectDB() {
+  if (mongoConnected && mongoose.connection.readyState === 1) {
+    return true;
+  }
   const uri = process.env.MONGODB_URI;
   if (!uri) {
-    console.log("MONGODB_URI not set; running with local JSON fallback store.");
     return false;
   }
-  try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 2000 });
-    mongoConnected = true;
-    console.log("Connected to MongoDB.");
-    return true;
-  } catch (err) {
-    console.log("MongoDB unavailable; running with local JSON fallback store.");
-    mongoConnected = false;
-    return false;
+  if (!connectPromise) {
+    connectPromise = mongoose
+      .connect(uri, { serverSelectionTimeoutMS: 5000 })
+      .then(() => {
+        mongoConnected = true;
+        console.log("Connected to MongoDB.");
+        return true;
+      })
+      .catch(() => {
+        mongoConnected = false;
+        connectPromise = null;
+        return false;
+      });
   }
+  return connectPromise;
 }
 
 export function isMongoConnected() {
-  return mongoConnected;
+  return mongoConnected && mongoose.connection.readyState === 1;
 }

@@ -12,7 +12,9 @@ import { Simulation } from "./models/Simulation.js";
 dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STORE_PATH = path.join(__dirname, "data", "store.json");
+const STORE_PATH = process.env.VERCEL
+  ? path.join("/tmp", "retention_store.json")
+  : path.join(__dirname, "data", "store.json");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -72,6 +74,15 @@ async function proxyML(endpoint, options = {}) {
   }
   return resp.json();
 }
+
+app.use("/api", async (_req, _res, next) => {
+  await connectDB();
+  next();
+});
+
+app.get("/", (_req, res) => {
+  res.json({ status: "ok", service: "Retention Express Gateway", health: "/api/health" });
+});
 
 app.get("/api/health", async (_req, res) => {
   try {
@@ -239,8 +250,12 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Express gateway running on http://127.0.0.1:${PORT}`);
+if (!process.env.VERCEL) {
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Express gateway running on http://127.0.0.1:${PORT}`);
+    });
   });
-});
+}
+
+export default app;
