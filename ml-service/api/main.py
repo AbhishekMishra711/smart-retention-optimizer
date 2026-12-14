@@ -27,11 +27,19 @@ artifacts_env = os.getenv("ARTIFACTS_DIR", "artifacts")
 artifacts_path = Path(artifacts_env)
 if not artifacts_path.is_absolute():
     artifacts_path = BASE_DIR / artifacts_path
-if not (artifacts_path / "models.joblib").exists():
+
+def _load_or_train_service() -> RetentionOptimizerService:
+    if (artifacts_path / "models.joblib").exists():
+        try:
+            return RetentionOptimizerService(artifacts_path)
+        except Exception:
+            pass
     from run_pipeline import run as run_training_pipeline
 
     run_training_pipeline(BASE_DIR / "configs" / "config.yaml")
-service = RetentionOptimizerService(artifacts_path)
+    return RetentionOptimizerService(artifacts_path)
+
+service = _load_or_train_service()
 
 
 class SimulateRequest(BaseModel):
@@ -208,6 +216,16 @@ def _run_grounded_copilot(message: str) -> dict:
         "reply": reply,
         "tool_used": "get_overview",
         "structured_data": overview["policy_comparison"],
+    }
+
+
+@app.get("/")
+def root():
+    return {
+        "status": "ok",
+        "service": "Retention Uplift ML Engine",
+        "health": "/health",
+        "docs": "/docs",
     }
 
 

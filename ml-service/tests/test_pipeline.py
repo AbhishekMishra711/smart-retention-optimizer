@@ -62,7 +62,7 @@ def test_uplift_learners_fit_and_predict():
     X = build_features(df)
     t = df["treatment"].values
     y = df["conversion"].values
-    params = {"n_estimators": 20, "max_depth": 3, "random_state": 42, "verbosity": -1}
+    params = {"max_iter": 20, "max_depth": 3, "random_state": 42}
 
     for learner in [
         TLearner(params, "binary"),
@@ -110,7 +110,7 @@ def test_hurdle_spend_uplift():
     t = df["treatment"].values
     y_conv = df["conversion"].values
     y_spend = df["spend"].values
-    params = {"n_estimators": 20, "max_depth": 3, "random_state": 42, "verbosity": -1}
+    params = {"max_iter": 20, "max_depth": 3, "random_state": 42}
 
     conv_model = XLearner(params, "binary").fit(X, t, y_conv)
     spend_model = HurdleSpendUplift(params, conv_model).fit(X, y_conv, y_spend)

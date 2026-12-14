@@ -105,253 +105,15 @@
       }
     ]
   },
-  "best_conversion_model": "X_Learner",
-  "best_spend_model": "Spend_Hurdle_Uplift",
+  "best_conversion_model": "T_Learner",
+  "best_spend_model": "Spend_T_Learner",
   "conversion_leaderboard": [
     {
-      "model": "X_Learner",
-      "qini_coefficient": 6.7976,
-      "uplift_at_10pct": 0.019195,
-      "uplift_at_20pct": 0.01599,
-      "uplift_at_30pct": 0.012883,
-      "curve": [
-        {
-          "fraction": 0.0,
-          "model_gain": 0.0,
-          "random_gain": 0.0
-        },
-        {
-          "fraction": 0.0001,
-          "model_gain": 0.0,
-          "random_gain": 0.0034
-        },
-        {
-          "fraction": 0.05,
-          "model_gain": 5.0,
-          "random_gain": 1.801
-        },
-        {
-          "fraction": 0.1001,
-          "model_gain": 10.0891,
-          "random_gain": 3.602
-        },
-        {
-          "fraction": 0.15,
-          "model_gain": 12.1731,
-          "random_gain": 5.3997
-        },
-        {
-          "fraction": 0.2,
-          "model_gain": 17.0066,
-          "random_gain": 7.2007
-        },
-        {
-          "fraction": 0.25,
-          "model_gain": 17.988,
-          "random_gain": 9.0017
-        },
-        {
-          "fraction": 0.3,
-          "model_gain": 20.8065,
-          "random_gain": 10.7993
-        },
-        {
-          "fraction": 0.35,
-          "model_gain": 21.7595,
-          "random_gain": 12.6003
-        },
-        {
-          "fraction": 0.4,
-          "model_gain": 21.9718,
-          "random_gain": 14.4014
-        },
-        {
-          "fraction": 0.45,
-          "model_gain": 21.8111,
-          "random_gain": 16.199
-        },
-        {
-          "fraction": 0.5,
-          "model_gain": 23.7762,
-          "random_gain": 18.0
-        },
-        {
-          "fraction": 0.55,
-          "model_gain": 27.6578,
-          "random_gain": 19.801
-        },
-        {
-          "fraction": 0.6,
-          "model_gain": 30.6968,
-          "random_gain": 21.5986
-        },
-        {
-          "fraction": 0.65,
-          "model_gain": 29.7577,
-          "random_gain": 23.3997
-        },
-        {
-          "fraction": 0.7,
-          "model_gain": 32.6589,
-          "random_gain": 25.2007
-        },
-        {
-          "fraction": 0.75,
-          "model_gain": 37.6835,
-          "random_gain": 26.9983
-        },
-        {
-          "fraction": 0.8,
-          "model_gain": 38.7307,
-          "random_gain": 28.7993
-        },
-        {
-          "fraction": 0.85,
-          "model_gain": 39.8404,
-          "random_gain": 30.6003
-        },
-        {
-          "fraction": 0.8999,
-          "model_gain": 34.885,
-          "random_gain": 32.398
-        },
-        {
-          "fraction": 0.95,
-          "model_gain": 35.0387,
-          "random_gain": 34.199
-        },
-        {
-          "fraction": 1.0,
-          "model_gain": 36.0,
-          "random_gain": 36.0
-        }
-      ]
-    },
-    {
-      "model": "DR_Learner",
-      "qini_coefficient": 4.2896,
-      "uplift_at_10pct": 0.020631,
-      "uplift_at_20pct": 0.013824,
-      "uplift_at_30pct": 0.011789,
-      "curve": [
-        {
-          "fraction": 0.0,
-          "model_gain": 0.0,
-          "random_gain": 0.0
-        },
-        {
-          "fraction": 0.0001,
-          "model_gain": 0.0,
-          "random_gain": 0.0034
-        },
-        {
-          "fraction": 0.05,
-          "model_gain": 5.9962,
-          "random_gain": 1.801
-        },
-        {
-          "fraction": 0.1001,
-          "model_gain": 10.9925,
-          "random_gain": 3.602
-        },
-        {
-          "fraction": 0.15,
-          "model_gain": 12.7982,
-          "random_gain": 5.3997
-        },
-        {
-          "fraction": 0.2,
-          "model_gain": 14.8691,
-          "random_gain": 7.2007
-        },
-        {
-          "fraction": 0.25,
-          "model_gain": 15.8423,
-          "random_gain": 9.0017
-        },
-        {
-          "fraction": 0.3,
-          "model_gain": 18.9208,
-          "random_gain": 10.7993
-        },
-        {
-          "fraction": 0.35,
-          "model_gain": 19.8528,
-          "random_gain": 12.6003
-        },
-        {
-          "fraction": 0.4,
-          "model_gain": 19.6002,
-          "random_gain": 14.4014
-        },
-        {
-          "fraction": 0.45,
-          "model_gain": 20.5038,
-          "random_gain": 16.199
-        },
-        {
-          "fraction": 0.5,
-          "model_gain": 22.3164,
-          "random_gain": 18.0
-        },
-        {
-          "fraction": 0.55,
-          "model_gain": 23.273,
-          "random_gain": 19.801
-        },
-        {
-          "fraction": 0.6,
-          "model_gain": 26.3838,
-          "random_gain": 21.5986
-        },
-        {
-          "fraction": 0.65,
-          "model_gain": 27.4911,
-          "random_gain": 23.3997
-        },
-        {
-          "fraction": 0.7,
-          "model_gain": 29.6538,
-          "random_gain": 25.2007
-        },
-        {
-          "fraction": 0.75,
-          "model_gain": 30.8291,
-          "random_gain": 26.9983
-        },
-        {
-          "fraction": 0.8,
-          "model_gain": 28.8429,
-          "random_gain": 28.7993
-        },
-        {
-          "fraction": 0.85,
-          "model_gain": 30.8618,
-          "random_gain": 30.6003
-        },
-        {
-          "fraction": 0.8999,
-          "model_gain": 32.9662,
-          "random_gain": 32.398
-        },
-        {
-          "fraction": 0.95,
-          "model_gain": 35.0059,
-          "random_gain": 34.199
-        },
-        {
-          "fraction": 1.0,
-          "model_gain": 36.0,
-          "random_gain": 36.0
-        }
-      ]
-    },
-    {
       "model": "Propensity_Baseline",
-      "qini_coefficient": 3.298,
-      "uplift_at_10pct": 0.006704,
-      "uplift_at_20pct": 0.010153,
-      "uplift_at_30pct": 0.010632,
+      "qini_coefficient": 3.8386,
+      "uplift_at_10pct": 0.014771,
+      "uplift_at_20pct": 0.011058,
+      "uplift_at_30pct": 0.009627,
       "curve": [
         {
           "fraction": 0.0,
@@ -365,216 +127,97 @@
         },
         {
           "fraction": 0.05,
-          "model_gain": 1.9202,
+          "model_gain": 2.1213,
           "random_gain": 1.801
         },
         {
           "fraction": 0.1001,
-          "model_gain": 3.6705,
+          "model_gain": 7.9242,
           "random_gain": 3.602
         },
         {
           "fraction": 0.15,
-          "model_gain": 7.3463,
+          "model_gain": 7.6731,
           "random_gain": 5.3997
         },
         {
           "fraction": 0.2,
-          "model_gain": 11.2098,
+          "model_gain": 11.865,
           "random_gain": 7.2007
         },
         {
           "fraction": 0.25,
-          "model_gain": 16.2484,
+          "model_gain": 17.0539,
           "random_gain": 9.0017
         },
         {
           "fraction": 0.3,
-          "model_gain": 17.3837,
+          "model_gain": 15.2582,
           "random_gain": 10.7993
         },
         {
           "fraction": 0.35,
-          "model_gain": 18.5285,
+          "model_gain": 19.348,
           "random_gain": 12.6003
         },
         {
           "fraction": 0.4,
-          "model_gain": 18.4941,
+          "model_gain": 19.248,
           "random_gain": 14.4014
         },
         {
           "fraction": 0.45,
-          "model_gain": 19.8064,
+          "model_gain": 20.2981,
           "random_gain": 16.199
         },
         {
           "fraction": 0.5,
-          "model_gain": 23.8497,
+          "model_gain": 22.2872,
           "random_gain": 18.0
         },
         {
           "fraction": 0.55,
-          "model_gain": 22.8108,
+          "model_gain": 20.8425,
           "random_gain": 19.801
         },
         {
           "fraction": 0.6,
-          "model_gain": 23.8902,
+          "model_gain": 24.9398,
           "random_gain": 21.5986
         },
         {
           "fraction": 0.65,
-          "model_gain": 27.8915,
+          "model_gain": 26.0793,
           "random_gain": 23.3997
         },
         {
           "fraction": 0.7,
-          "model_gain": 30.8521,
+          "model_gain": 29.0,
           "random_gain": 25.2007
         },
         {
           "fraction": 0.75,
-          "model_gain": 29.7692,
+          "model_gain": 33.0,
           "random_gain": 26.9983
         },
         {
           "fraction": 0.8,
-          "model_gain": 30.7823,
+          "model_gain": 35.1278,
           "random_gain": 28.7993
         },
         {
           "fraction": 0.85,
-          "model_gain": 34.0,
+          "model_gain": 34.1071,
           "random_gain": 30.6003
         },
         {
           "fraction": 0.8999,
-          "model_gain": 36.1049,
+          "model_gain": 35.1398,
           "random_gain": 32.398
         },
         {
           "fraction": 0.95,
-          "model_gain": 38.116,
-          "random_gain": 34.199
-        },
-        {
-          "fraction": 1.0,
-          "model_gain": 36.0,
-          "random_gain": 36.0
-        }
-      ]
-    },
-    {
-      "model": "R_Learner",
-      "qini_coefficient": 2.8688,
-      "uplift_at_10pct": 0.010997,
-      "uplift_at_20pct": 0.008407,
-      "uplift_at_30pct": 0.00767,
-      "curve": [
-        {
-          "fraction": 0.0,
-          "model_gain": 0.0,
-          "random_gain": 0.0
-        },
-        {
-          "fraction": 0.0001,
-          "model_gain": 0.0,
-          "random_gain": 0.0034
-        },
-        {
-          "fraction": 0.05,
-          "model_gain": 5.0404,
-          "random_gain": 1.801
-        },
-        {
-          "fraction": 0.1001,
-          "model_gain": 5.9089,
-          "random_gain": 3.602
-        },
-        {
-          "fraction": 0.15,
-          "model_gain": 8.8015,
-          "random_gain": 5.3997
-        },
-        {
-          "fraction": 0.2,
-          "model_gain": 8.9624,
-          "random_gain": 7.2007
-        },
-        {
-          "fraction": 0.25,
-          "model_gain": 9.1474,
-          "random_gain": 9.0017
-        },
-        {
-          "fraction": 0.3,
-          "model_gain": 12.164,
-          "random_gain": 10.7993
-        },
-        {
-          "fraction": 0.35,
-          "model_gain": 12.2964,
-          "random_gain": 12.6003
-        },
-        {
-          "fraction": 0.4,
-          "model_gain": 16.0917,
-          "random_gain": 14.4014
-        },
-        {
-          "fraction": 0.45,
-          "model_gain": 17.9499,
-          "random_gain": 16.199
-        },
-        {
-          "fraction": 0.5,
-          "model_gain": 21.8612,
-          "random_gain": 18.0
-        },
-        {
-          "fraction": 0.55,
-          "model_gain": 23.8368,
-          "random_gain": 19.801
-        },
-        {
-          "fraction": 0.6,
-          "model_gain": 28.7211,
-          "random_gain": 21.5986
-        },
-        {
-          "fraction": 0.65,
-          "model_gain": 30.7876,
-          "random_gain": 23.3997
-        },
-        {
-          "fraction": 0.7,
-          "model_gain": 29.9517,
-          "random_gain": 25.2007
-        },
-        {
-          "fraction": 0.75,
-          "model_gain": 30.8568,
-          "random_gain": 26.9983
-        },
-        {
-          "fraction": 0.8,
-          "model_gain": 32.8268,
-          "random_gain": 28.7993
-        },
-        {
-          "fraction": 0.85,
-          "model_gain": 30.8893,
-          "random_gain": 30.6003
-        },
-        {
-          "fraction": 0.8999,
-          "model_gain": 32.0,
-          "random_gain": 32.398
-        },
-        {
-          "fraction": 0.95,
-          "model_gain": 34.1049,
+          "model_gain": 36.8633,
           "random_gain": 34.199
         },
         {
@@ -586,10 +229,10 @@
     },
     {
       "model": "T_Learner",
-      "qini_coefficient": 1.9022,
-      "uplift_at_10pct": 0.009565,
-      "uplift_at_20pct": 0.010924,
-      "uplift_at_30pct": 0.008442,
+      "qini_coefficient": 3.3846,
+      "uplift_at_10pct": 0.003958,
+      "uplift_at_20pct": 0.007002,
+      "uplift_at_30pct": 0.010537,
       "curve": [
         {
           "fraction": 0.0,
@@ -603,97 +246,454 @@
         },
         {
           "fraction": 0.05,
-          "model_gain": 2.0404,
+          "model_gain": 2.0332,
           "random_gain": 1.801
         },
         {
           "fraction": 0.1001,
-          "model_gain": 5.0558,
+          "model_gain": 2.0737,
           "random_gain": 3.602
         },
         {
           "fraction": 0.15,
-          "model_gain": 8.0449,
+          "model_gain": 2.1358,
           "random_gain": 5.3997
         },
         {
           "fraction": 0.2,
-          "model_gain": 11.7947,
+          "model_gain": 7.3021,
           "random_gain": 7.2007
         },
         {
           "fraction": 0.25,
-          "model_gain": 15.0897,
+          "model_gain": 14.1638,
           "random_gain": 9.0017
         },
         {
           "fraction": 0.3,
-          "model_gain": 13.3214,
+          "model_gain": 16.912,
           "random_gain": 10.7993
         },
         {
           "fraction": 0.35,
-          "model_gain": 11.0882,
+          "model_gain": 18.8771,
           "random_gain": 12.6003
         },
         {
           "fraction": 0.4,
-          "model_gain": 14.045,
+          "model_gain": 17.9577,
           "random_gain": 14.4014
         },
         {
           "fraction": 0.45,
-          "model_gain": 14.785,
+          "model_gain": 21.0,
           "random_gain": 16.199
         },
         {
           "fraction": 0.5,
-          "model_gain": 16.8166,
+          "model_gain": 24.8976,
           "random_gain": 18.0
         },
         {
           "fraction": 0.55,
-          "model_gain": 18.987,
+          "model_gain": 27.7428,
           "random_gain": 19.801
         },
         {
           "fraction": 0.6,
-          "model_gain": 24.0,
+          "model_gain": 28.6244,
           "random_gain": 21.5986
         },
         {
           "fraction": 0.65,
-          "model_gain": 27.7989,
+          "model_gain": 27.602,
           "random_gain": 23.3997
         },
         {
           "fraction": 0.7,
-          "model_gain": 30.7849,
+          "model_gain": 27.7627,
           "random_gain": 25.2007
         },
         {
           "fraction": 0.75,
-          "model_gain": 31.7675,
+          "model_gain": 31.8614,
           "random_gain": 26.9983
         },
         {
           "fraction": 0.8,
-          "model_gain": 32.7885,
+          "model_gain": 32.7994,
           "random_gain": 28.7993
         },
         {
           "fraction": 0.85,
-          "model_gain": 33.9257,
+          "model_gain": 31.8227,
           "random_gain": 30.6003
         },
         {
           "fraction": 0.8999,
-          "model_gain": 33.1684,
+          "model_gain": 34.0209,
           "random_gain": 32.398
         },
         {
           "fraction": 0.95,
-          "model_gain": 35.9828,
+          "model_gain": 36.138,
+          "random_gain": 34.199
+        },
+        {
+          "fraction": 1.0,
+          "model_gain": 36.0,
+          "random_gain": 36.0
+        }
+      ]
+    },
+    {
+      "model": "X_Learner",
+      "qini_coefficient": 3.0426,
+      "uplift_at_10pct": 0.011534,
+      "uplift_at_20pct": 0.008834,
+      "uplift_at_30pct": 0.009318,
+      "curve": [
+        {
+          "fraction": 0.0,
+          "model_gain": 0.0,
+          "random_gain": 0.0
+        },
+        {
+          "fraction": 0.0001,
+          "model_gain": 0.0,
+          "random_gain": 0.0034
+        },
+        {
+          "fraction": 0.05,
+          "model_gain": 2.0688,
+          "random_gain": 1.801
+        },
+        {
+          "fraction": 0.1001,
+          "model_gain": 6.0591,
+          "random_gain": 3.602
+        },
+        {
+          "fraction": 0.15,
+          "model_gain": 4.0894,
+          "random_gain": 5.3997
+        },
+        {
+          "fraction": 0.2,
+          "model_gain": 9.2581,
+          "random_gain": 7.2007
+        },
+        {
+          "fraction": 0.25,
+          "model_gain": 11.985,
+          "random_gain": 9.0017
+        },
+        {
+          "fraction": 0.3,
+          "model_gain": 14.9372,
+          "random_gain": 10.7993
+        },
+        {
+          "fraction": 0.35,
+          "model_gain": 16.7886,
+          "random_gain": 12.6003
+        },
+        {
+          "fraction": 0.4,
+          "model_gain": 17.807,
+          "random_gain": 14.4014
+        },
+        {
+          "fraction": 0.45,
+          "model_gain": 20.726,
+          "random_gain": 16.199
+        },
+        {
+          "fraction": 0.5,
+          "model_gain": 23.8478,
+          "random_gain": 18.0
+        },
+        {
+          "fraction": 0.55,
+          "model_gain": 25.6792,
+          "random_gain": 19.801
+        },
+        {
+          "fraction": 0.6,
+          "model_gain": 27.4706,
+          "random_gain": 21.5986
+        },
+        {
+          "fraction": 0.65,
+          "model_gain": 31.8066,
+          "random_gain": 23.3997
+        },
+        {
+          "fraction": 0.7,
+          "model_gain": 30.6135,
+          "random_gain": 25.2007
+        },
+        {
+          "fraction": 0.75,
+          "model_gain": 31.555,
+          "random_gain": 26.9983
+        },
+        {
+          "fraction": 0.8,
+          "model_gain": 31.7667,
+          "random_gain": 28.7993
+        },
+        {
+          "fraction": 0.85,
+          "model_gain": 30.9257,
+          "random_gain": 30.6003
+        },
+        {
+          "fraction": 0.8999,
+          "model_gain": 32.9582,
+          "random_gain": 32.398
+        },
+        {
+          "fraction": 0.95,
+          "model_gain": 31.9519,
+          "random_gain": 34.199
+        },
+        {
+          "fraction": 1.0,
+          "model_gain": 36.0,
+          "random_gain": 36.0
+        }
+      ]
+    },
+    {
+      "model": "R_Learner",
+      "qini_coefficient": 0.9592,
+      "uplift_at_10pct": 0.005784,
+      "uplift_at_20pct": 0.006668,
+      "uplift_at_30pct": 0.007976,
+      "curve": [
+        {
+          "fraction": 0.0,
+          "model_gain": 0.0,
+          "random_gain": 0.0
+        },
+        {
+          "fraction": 0.0001,
+          "model_gain": 0.0,
+          "random_gain": 0.0034
+        },
+        {
+          "fraction": 0.05,
+          "model_gain": 3.9242,
+          "random_gain": 1.801
+        },
+        {
+          "fraction": 0.1001,
+          "model_gain": 3.0784,
+          "random_gain": 3.602
+        },
+        {
+          "fraction": 0.15,
+          "model_gain": 5.1563,
+          "random_gain": 5.3997
+        },
+        {
+          "fraction": 0.2,
+          "model_gain": 7.0655,
+          "random_gain": 7.2007
+        },
+        {
+          "fraction": 0.25,
+          "model_gain": 12.0449,
+          "random_gain": 9.0017
+        },
+        {
+          "fraction": 0.3,
+          "model_gain": 12.8336,
+          "random_gain": 10.7993
+        },
+        {
+          "fraction": 0.35,
+          "model_gain": 15.8901,
+          "random_gain": 12.6003
+        },
+        {
+          "fraction": 0.4,
+          "model_gain": 16.8159,
+          "random_gain": 14.4014
+        },
+        {
+          "fraction": 0.45,
+          "model_gain": 18.8364,
+          "random_gain": 16.199
+        },
+        {
+          "fraction": 0.5,
+          "model_gain": 18.0064,
+          "random_gain": 18.0
+        },
+        {
+          "fraction": 0.55,
+          "model_gain": 18.9014,
+          "random_gain": 19.801
+        },
+        {
+          "fraction": 0.6,
+          "model_gain": 23.7487,
+          "random_gain": 21.5986
+        },
+        {
+          "fraction": 0.65,
+          "model_gain": 23.9575,
+          "random_gain": 23.3997
+        },
+        {
+          "fraction": 0.7,
+          "model_gain": 26.7769,
+          "random_gain": 25.2007
+        },
+        {
+          "fraction": 0.75,
+          "model_gain": 29.8846,
+          "random_gain": 26.9983
+        },
+        {
+          "fraction": 0.8,
+          "model_gain": 30.0808,
+          "random_gain": 28.7993
+        },
+        {
+          "fraction": 0.85,
+          "model_gain": 32.1115,
+          "random_gain": 30.6003
+        },
+        {
+          "fraction": 0.8999,
+          "model_gain": 33.1796,
+          "random_gain": 32.398
+        },
+        {
+          "fraction": 0.95,
+          "model_gain": 33.016,
+          "random_gain": 34.199
+        },
+        {
+          "fraction": 1.0,
+          "model_gain": 36.0,
+          "random_gain": 36.0
+        }
+      ]
+    },
+    {
+      "model": "DR_Learner",
+      "qini_coefficient": 0.173,
+      "uplift_at_10pct": 0.011246,
+      "uplift_at_20pct": 0.011194,
+      "uplift_at_30pct": 0.009746,
+      "curve": [
+        {
+          "fraction": 0.0,
+          "model_gain": 0.0,
+          "random_gain": 0.0
+        },
+        {
+          "fraction": 0.0001,
+          "model_gain": 0.0,
+          "random_gain": 0.0034
+        },
+        {
+          "fraction": 0.05,
+          "model_gain": 1.0336,
+          "random_gain": 1.801
+        },
+        {
+          "fraction": 0.1001,
+          "model_gain": 6.0,
+          "random_gain": 3.602
+        },
+        {
+          "fraction": 0.15,
+          "model_gain": 8.2241,
+          "random_gain": 5.3997
+        },
+        {
+          "fraction": 0.2,
+          "model_gain": 11.9624,
+          "random_gain": 7.2007
+        },
+        {
+          "fraction": 0.25,
+          "model_gain": 12.9322,
+          "random_gain": 9.0017
+        },
+        {
+          "fraction": 0.3,
+          "model_gain": 15.7593,
+          "random_gain": 10.7993
+        },
+        {
+          "fraction": 0.35,
+          "model_gain": 17.9192,
+          "random_gain": 12.6003
+        },
+        {
+          "fraction": 0.4,
+          "model_gain": 18.7705,
+          "random_gain": 14.4014
+        },
+        {
+          "fraction": 0.45,
+          "model_gain": 16.737,
+          "random_gain": 16.199
+        },
+        {
+          "fraction": 0.5,
+          "model_gain": 16.764,
+          "random_gain": 18.0
+        },
+        {
+          "fraction": 0.55,
+          "model_gain": 18.7357,
+          "random_gain": 19.801
+        },
+        {
+          "fraction": 0.6,
+          "model_gain": 16.5671,
+          "random_gain": 21.5986
+        },
+        {
+          "fraction": 0.65,
+          "model_gain": 19.3961,
+          "random_gain": 23.3997
+        },
+        {
+          "fraction": 0.7,
+          "model_gain": 24.5906,
+          "random_gain": 25.2007
+        },
+        {
+          "fraction": 0.75,
+          "model_gain": 25.7674,
+          "random_gain": 26.9983
+        },
+        {
+          "fraction": 0.8,
+          "model_gain": 27.7667,
+          "random_gain": 28.7993
+        },
+        {
+          "fraction": 0.85,
+          "model_gain": 26.787,
+          "random_gain": 30.6003
+        },
+        {
+          "fraction": 0.8999,
+          "model_gain": 28.8418,
+          "random_gain": 32.398
+        },
+        {
+          "fraction": 0.95,
+          "model_gain": 35.9412,
           "random_gain": 34.199
         },
         {
@@ -706,11 +706,11 @@
   ],
   "spend_leaderboard": [
     {
-      "model": "Spend_Hurdle_Uplift",
-      "qini_coefficient": 490.9787,
-      "uplift_at_10pct": 3.045409,
-      "uplift_at_20pct": 1.180176,
-      "uplift_at_30pct": 1.080783,
+      "model": "Spend_T_Learner",
+      "qini_coefficient": 677.809,
+      "uplift_at_10pct": 2.255089,
+      "uplift_at_20pct": 1.181516,
+      "uplift_at_30pct": 1.020757,
       "curve": [
         {
           "fraction": 0.0,
@@ -724,335 +724,97 @@
         },
         {
           "fraction": 0.05,
-          "model_gain": 39.8599,
+          "model_gain": 161.3547,
           "random_gain": 134.8879
         },
         {
           "fraction": 0.1001,
-          "model_gain": 1625.6979,
+          "model_gain": 1192.0562,
           "random_gain": 269.7758
         },
         {
           "fraction": 0.15,
-          "model_gain": 1267.7612,
+          "model_gain": 1146.8978,
           "random_gain": 404.4107
         },
         {
           "fraction": 0.2,
-          "model_gain": 1260.1087,
+          "model_gain": 1239.4881,
           "random_gain": 539.2986
         },
         {
           "fraction": 0.25,
-          "model_gain": 2106.9872,
+          "model_gain": 1582.349,
           "random_gain": 674.1865
         },
         {
           "fraction": 0.3,
-          "model_gain": 1743.3024,
+          "model_gain": 1609.7332,
           "random_gain": 808.8214
         },
         {
           "fraction": 0.35,
-          "model_gain": 1544.9127,
+          "model_gain": 1459.232,
           "random_gain": 943.7093
         },
         {
           "fraction": 0.4,
-          "model_gain": 1307.5674,
+          "model_gain": 1457.7214,
           "random_gain": 1078.5972
         },
         {
           "fraction": 0.45,
-          "model_gain": 1319.2642,
+          "model_gain": 1534.5529,
           "random_gain": 1213.2321
         },
         {
           "fraction": 0.5,
-          "model_gain": 1237.1169,
+          "model_gain": 1547.174,
           "random_gain": 1348.12
         },
         {
           "fraction": 0.55,
-          "model_gain": 1659.1036,
+          "model_gain": 2207.1376,
           "random_gain": 1483.0079
         },
         {
           "fraction": 0.6,
-          "model_gain": 2035.7657,
+          "model_gain": 2705.096,
           "random_gain": 1617.6428
         },
         {
           "fraction": 0.65,
-          "model_gain": 2114.6023,
+          "model_gain": 2734.5795,
           "random_gain": 1752.5307
         },
         {
           "fraction": 0.7,
-          "model_gain": 2114.1491,
+          "model_gain": 2930.7091,
           "random_gain": 1887.4186
         },
         {
           "fraction": 0.75,
-          "model_gain": 2713.7212,
+          "model_gain": 2915.57,
           "random_gain": 2022.0535
         },
         {
           "fraction": 0.8,
-          "model_gain": 2810.1828,
+          "model_gain": 3153.4622,
           "random_gain": 2156.9414
         },
         {
           "fraction": 0.85,
-          "model_gain": 2775.5158,
+          "model_gain": 3192.7268,
           "random_gain": 2291.8293
         },
         {
           "fraction": 0.8999,
-          "model_gain": 2523.7033,
+          "model_gain": 3226.1043,
           "random_gain": 2426.4642
         },
         {
           "fraction": 0.95,
-          "model_gain": 2457.46,
-          "random_gain": 2561.3521
-        },
-        {
-          "fraction": 1.0,
-          "model_gain": 2696.24,
-          "random_gain": 2696.24
-        }
-      ]
-    },
-    {
-      "model": "Spend_DR_Learner",
-      "qini_coefficient": 285.3973,
-      "uplift_at_10pct": 0.718428,
-      "uplift_at_20pct": 0.911578,
-      "uplift_at_30pct": 0.653956,
-      "curve": [
-        {
-          "fraction": 0.0,
-          "model_gain": 0.0,
-          "random_gain": 0.0
-        },
-        {
-          "fraction": 0.0001,
-          "model_gain": 0.0,
-          "random_gain": 0.2531
-        },
-        {
-          "fraction": 0.05,
-          "model_gain": 252.2685,
-          "random_gain": 134.8879
-        },
-        {
-          "fraction": 0.1001,
-          "model_gain": 393.7089,
-          "random_gain": 269.7758
-        },
-        {
-          "fraction": 0.15,
-          "model_gain": 741.0271,
-          "random_gain": 404.4107
-        },
-        {
-          "fraction": 0.2,
-          "model_gain": 1002.5091,
-          "random_gain": 539.2986
-        },
-        {
-          "fraction": 0.25,
-          "model_gain": 509.7152,
-          "random_gain": 674.1865
-        },
-        {
-          "fraction": 0.3,
-          "model_gain": 1071.1792,
-          "random_gain": 808.8214
-        },
-        {
-          "fraction": 0.35,
-          "model_gain": 1247.8916,
-          "random_gain": 943.7093
-        },
-        {
-          "fraction": 0.4,
-          "model_gain": 1814.2505,
-          "random_gain": 1078.5972
-        },
-        {
-          "fraction": 0.45,
-          "model_gain": 1910.5957,
-          "random_gain": 1213.2321
-        },
-        {
-          "fraction": 0.5,
-          "model_gain": 1637.715,
-          "random_gain": 1348.12
-        },
-        {
-          "fraction": 0.55,
-          "model_gain": 1742.428,
-          "random_gain": 1483.0079
-        },
-        {
-          "fraction": 0.6,
-          "model_gain": 1465.2692,
-          "random_gain": 1617.6428
-        },
-        {
-          "fraction": 0.65,
-          "model_gain": 1943.6883,
-          "random_gain": 1752.5307
-        },
-        {
-          "fraction": 0.7,
-          "model_gain": 2560.102,
-          "random_gain": 1887.4186
-        },
-        {
-          "fraction": 0.75,
-          "model_gain": 2664.6683,
-          "random_gain": 2022.0535
-        },
-        {
-          "fraction": 0.8,
-          "model_gain": 2711.2647,
-          "random_gain": 2156.9414
-        },
-        {
-          "fraction": 0.85,
-          "model_gain": 2669.2365,
-          "random_gain": 2291.8293
-        },
-        {
-          "fraction": 0.8999,
-          "model_gain": 2607.5436,
-          "random_gain": 2426.4642
-        },
-        {
-          "fraction": 0.95,
-          "model_gain": 2446.6134,
-          "random_gain": 2561.3521
-        },
-        {
-          "fraction": 1.0,
-          "model_gain": 2696.24,
-          "random_gain": 2696.24
-        }
-      ]
-    },
-    {
-      "model": "Spend_Propensity",
-      "qini_coefficient": 191.2071,
-      "uplift_at_10pct": -0.160692,
-      "uplift_at_20pct": 1.335914,
-      "uplift_at_30pct": 0.845714,
-      "curve": [
-        {
-          "fraction": 0.0,
-          "model_gain": 0.0,
-          "random_gain": 0.0
-        },
-        {
-          "fraction": 0.0001,
-          "model_gain": 0.0,
-          "random_gain": 0.2531
-        },
-        {
-          "fraction": 0.05,
-          "model_gain": -182.2268,
-          "random_gain": 134.8879
-        },
-        {
-          "fraction": 0.1001,
-          "model_gain": -89.6414,
-          "random_gain": 269.7758
-        },
-        {
-          "fraction": 0.15,
-          "model_gain": 386.7494,
-          "random_gain": 404.4107
-        },
-        {
-          "fraction": 0.2,
-          "model_gain": 1475.0164,
-          "random_gain": 539.2986
-        },
-        {
-          "fraction": 0.25,
-          "model_gain": 1380.275,
-          "random_gain": 674.1865
-        },
-        {
-          "fraction": 0.3,
-          "model_gain": 1382.742,
-          "random_gain": 808.8214
-        },
-        {
-          "fraction": 0.35,
-          "model_gain": 1157.5686,
-          "random_gain": 943.7093
-        },
-        {
-          "fraction": 0.4,
-          "model_gain": 1225.1537,
-          "random_gain": 1078.5972
-        },
-        {
-          "fraction": 0.45,
-          "model_gain": 1548.9952,
-          "random_gain": 1213.2321
-        },
-        {
-          "fraction": 0.5,
-          "model_gain": 1953.9758,
-          "random_gain": 1348.12
-        },
-        {
-          "fraction": 0.55,
-          "model_gain": 1498.4969,
-          "random_gain": 1483.0079
-        },
-        {
-          "fraction": 0.6,
-          "model_gain": 1845.7357,
-          "random_gain": 1617.6428
-        },
-        {
-          "fraction": 0.65,
-          "model_gain": 2057.955,
-          "random_gain": 1752.5307
-        },
-        {
-          "fraction": 0.7,
-          "model_gain": 2283.3122,
-          "random_gain": 1887.4186
-        },
-        {
-          "fraction": 0.75,
-          "model_gain": 2189.0623,
-          "random_gain": 2022.0535
-        },
-        {
-          "fraction": 0.8,
-          "model_gain": 2089.8001,
-          "random_gain": 2156.9414
-        },
-        {
-          "fraction": 0.85,
-          "model_gain": 2602.81,
-          "random_gain": 2291.8293
-        },
-        {
-          "fraction": 0.8999,
-          "model_gain": 2683.7691,
-          "random_gain": 2426.4642
-        },
-        {
-          "fraction": 0.95,
-          "model_gain": 2795.3849,
+          "model_gain": 2816.2056,
           "random_gain": 2561.3521
         },
         {
@@ -1064,10 +826,10 @@
     },
     {
       "model": "Spend_X_Learner",
-      "qini_coefficient": 95.7301,
-      "uplift_at_10pct": 0.796568,
-      "uplift_at_20pct": 0.392297,
-      "uplift_at_30pct": 0.654237,
+      "qini_coefficient": 447.121,
+      "uplift_at_10pct": 1.373731,
+      "uplift_at_20pct": 1.275544,
+      "uplift_at_30pct": 1.024567,
       "curve": [
         {
           "fraction": 0.0,
@@ -1081,97 +843,97 @@
         },
         {
           "fraction": 0.05,
-          "model_gain": -124.4619,
+          "model_gain": 769.02,
           "random_gain": 134.8879
         },
         {
           "fraction": 0.1001,
-          "model_gain": 425.7936,
+          "model_gain": 712.6923,
           "random_gain": 269.7758
         },
         {
           "fraction": 0.15,
-          "model_gain": 271.3608,
+          "model_gain": 1126.53,
           "random_gain": 404.4107
         },
         {
           "fraction": 0.2,
-          "model_gain": 419.7561,
+          "model_gain": 1355.7099,
           "random_gain": 539.2986
         },
         {
           "fraction": 0.25,
-          "model_gain": 1001.1522,
+          "model_gain": 1569.7414,
           "random_gain": 674.1865
         },
         {
           "fraction": 0.3,
-          "model_gain": 1051.359,
+          "model_gain": 1630.0862,
           "random_gain": 808.8214
         },
         {
           "fraction": 0.35,
-          "model_gain": 1095.3873,
+          "model_gain": 1578.4136,
           "random_gain": 943.7093
         },
         {
           "fraction": 0.4,
-          "model_gain": 1203.1456,
+          "model_gain": 1549.1537,
           "random_gain": 1078.5972
         },
         {
           "fraction": 0.45,
-          "model_gain": 1082.5897,
+          "model_gain": 1851.4049,
           "random_gain": 1213.2321
         },
         {
           "fraction": 0.5,
-          "model_gain": 1314.6244,
+          "model_gain": 1974.1999,
           "random_gain": 1348.12
         },
         {
           "fraction": 0.55,
-          "model_gain": 1309.3523,
+          "model_gain": 1566.4947,
           "random_gain": 1483.0079
         },
         {
           "fraction": 0.6,
-          "model_gain": 1632.4456,
+          "model_gain": 2039.2687,
           "random_gain": 1617.6428
         },
         {
           "fraction": 0.65,
-          "model_gain": 2115.6638,
+          "model_gain": 2026.0969,
           "random_gain": 1752.5307
         },
         {
           "fraction": 0.7,
-          "model_gain": 2312.1995,
+          "model_gain": 2339.6757,
           "random_gain": 1887.4186
         },
         {
           "fraction": 0.75,
-          "model_gain": 2257.6406,
+          "model_gain": 2375.7546,
           "random_gain": 2022.0535
         },
         {
           "fraction": 0.8,
-          "model_gain": 2420.1621,
+          "model_gain": 2411.6647,
           "random_gain": 2156.9414
         },
         {
           "fraction": 0.85,
-          "model_gain": 2382.2677,
+          "model_gain": 2353.0925,
           "random_gain": 2291.8293
         },
         {
           "fraction": 0.8999,
-          "model_gain": 2358.1685,
+          "model_gain": 2560.4752,
           "random_gain": 2426.4642
         },
         {
           "fraction": 0.95,
-          "model_gain": 2454.6392,
+          "model_gain": 2487.7273,
           "random_gain": 2561.3521
         },
         {
@@ -1182,11 +944,11 @@
       ]
     },
     {
-      "model": "Spend_T_Learner",
-      "qini_coefficient": -189.7603,
-      "uplift_at_10pct": -0.754327,
-      "uplift_at_20pct": 0.108644,
-      "uplift_at_30pct": 0.426078,
+      "model": "Spend_DR_Learner",
+      "qini_coefficient": 268.8919,
+      "uplift_at_10pct": 0.424179,
+      "uplift_at_20pct": 1.092582,
+      "uplift_at_30pct": 1.206621,
       "curve": [
         {
           "fraction": 0.0,
@@ -1200,97 +962,335 @@
         },
         {
           "fraction": 0.05,
-          "model_gain": -3.1951,
+          "model_gain": -539.7038,
           "random_gain": 134.8879
         },
         {
           "fraction": 0.1001,
-          "model_gain": -399.5048,
+          "model_gain": 221.9694,
           "random_gain": 269.7758
         },
         {
           "fraction": 0.15,
-          "model_gain": 204.3597,
+          "model_gain": 1161.2453,
           "random_gain": 404.4107
         },
         {
           "fraction": 0.2,
-          "model_gain": 118.8862,
+          "model_gain": 1158.2307,
           "random_gain": 539.2986
         },
         {
           "fraction": 0.25,
-          "model_gain": 201.9969,
+          "model_gain": 1538.4318,
           "random_gain": 674.1865
         },
         {
           "fraction": 0.3,
-          "model_gain": 685.5597,
+          "model_gain": 1951.106,
           "random_gain": 808.8214
         },
         {
           "fraction": 0.35,
-          "model_gain": 719.4922,
+          "model_gain": 2036.3777,
           "random_gain": 943.7093
         },
         {
           "fraction": 0.4,
-          "model_gain": 993.2491,
+          "model_gain": 2242.8613,
           "random_gain": 1078.5972
         },
         {
           "fraction": 0.45,
-          "model_gain": 1105.1689,
+          "model_gain": 2265.8664,
           "random_gain": 1213.2321
         },
         {
           "fraction": 0.5,
-          "model_gain": 1299.4118,
+          "model_gain": 2072.7202,
           "random_gain": 1348.12
         },
         {
           "fraction": 0.55,
-          "model_gain": 1156.2424,
+          "model_gain": 1775.0281,
           "random_gain": 1483.0079
         },
         {
           "fraction": 0.6,
-          "model_gain": 1290.0699,
+          "model_gain": 1759.9431,
           "random_gain": 1617.6428
         },
         {
           "fraction": 0.65,
-          "model_gain": 1507.5805,
+          "model_gain": 1731.4948,
           "random_gain": 1752.5307
         },
         {
           "fraction": 0.7,
-          "model_gain": 1669.0469,
+          "model_gain": 2039.2281,
           "random_gain": 1887.4186
         },
         {
           "fraction": 0.75,
-          "model_gain": 1890.9386,
+          "model_gain": 2039.3763,
           "random_gain": 2022.0535
         },
         {
           "fraction": 0.8,
-          "model_gain": 2232.7553,
+          "model_gain": 2103.1636,
           "random_gain": 2156.9414
         },
         {
           "fraction": 0.85,
-          "model_gain": 2597.5278,
+          "model_gain": 2048.99,
           "random_gain": 2291.8293
         },
         {
           "fraction": 0.8999,
-          "model_gain": 2584.9771,
+          "model_gain": 1992.4091,
           "random_gain": 2426.4642
         },
         {
           "fraction": 0.95,
-          "model_gain": 2385.409,
+          "model_gain": 2068.6491,
+          "random_gain": 2561.3521
+        },
+        {
+          "fraction": 1.0,
+          "model_gain": 2696.24,
+          "random_gain": 2696.24
+        }
+      ]
+    },
+    {
+      "model": "Spend_Propensity",
+      "qini_coefficient": 261.7029,
+      "uplift_at_10pct": 0.571225,
+      "uplift_at_20pct": 0.539311,
+      "uplift_at_30pct": 0.67802,
+      "curve": [
+        {
+          "fraction": 0.0,
+          "model_gain": 0.0,
+          "random_gain": 0.0
+        },
+        {
+          "fraction": 0.0001,
+          "model_gain": 0.0,
+          "random_gain": 0.2531
+        },
+        {
+          "fraction": 0.05,
+          "model_gain": -228.0799,
+          "random_gain": 134.8879
+        },
+        {
+          "fraction": 0.1001,
+          "model_gain": 305.6775,
+          "random_gain": 269.7758
+        },
+        {
+          "fraction": 0.15,
+          "model_gain": -25.8976,
+          "random_gain": 404.4107
+        },
+        {
+          "fraction": 0.2,
+          "model_gain": 579.8345,
+          "random_gain": 539.2986
+        },
+        {
+          "fraction": 0.25,
+          "model_gain": 1312.7024,
+          "random_gain": 674.1865
+        },
+        {
+          "fraction": 0.3,
+          "model_gain": 1074.6617,
+          "random_gain": 808.8214
+        },
+        {
+          "fraction": 0.35,
+          "model_gain": 1666.0687,
+          "random_gain": 943.7093
+        },
+        {
+          "fraction": 0.4,
+          "model_gain": 1537.8083,
+          "random_gain": 1078.5972
+        },
+        {
+          "fraction": 0.45,
+          "model_gain": 1922.2931,
+          "random_gain": 1213.2321
+        },
+        {
+          "fraction": 0.5,
+          "model_gain": 2146.899,
+          "random_gain": 1348.12
+        },
+        {
+          "fraction": 0.55,
+          "model_gain": 1969.5023,
+          "random_gain": 1483.0079
+        },
+        {
+          "fraction": 0.6,
+          "model_gain": 1994.6461,
+          "random_gain": 1617.6428
+        },
+        {
+          "fraction": 0.65,
+          "model_gain": 1635.2005,
+          "random_gain": 1752.5307
+        },
+        {
+          "fraction": 0.7,
+          "model_gain": 1904.89,
+          "random_gain": 1887.4186
+        },
+        {
+          "fraction": 0.75,
+          "model_gain": 2357.66,
+          "random_gain": 2022.0535
+        },
+        {
+          "fraction": 0.8,
+          "model_gain": 2629.6964,
+          "random_gain": 2156.9414
+        },
+        {
+          "fraction": 0.85,
+          "model_gain": 2534.7907,
+          "random_gain": 2291.8293
+        },
+        {
+          "fraction": 0.8999,
+          "model_gain": 2449.4737,
+          "random_gain": 2426.4642
+        },
+        {
+          "fraction": 0.95,
+          "model_gain": 2708.5239,
+          "random_gain": 2561.3521
+        },
+        {
+          "fraction": 1.0,
+          "model_gain": 2696.24,
+          "random_gain": 2696.24
+        }
+      ]
+    },
+    {
+      "model": "Spend_Hurdle_Uplift",
+      "qini_coefficient": 155.9278,
+      "uplift_at_10pct": 0.081896,
+      "uplift_at_20pct": 0.476395,
+      "uplift_at_30pct": 0.783904,
+      "curve": [
+        {
+          "fraction": 0.0,
+          "model_gain": 0.0,
+          "random_gain": 0.0
+        },
+        {
+          "fraction": 0.0001,
+          "model_gain": 0.0,
+          "random_gain": 0.2531
+        },
+        {
+          "fraction": 0.05,
+          "model_gain": 225.4,
+          "random_gain": 134.8879
+        },
+        {
+          "fraction": 0.1001,
+          "model_gain": 43.7286,
+          "random_gain": 269.7758
+        },
+        {
+          "fraction": 0.15,
+          "model_gain": 568.9217,
+          "random_gain": 404.4107
+        },
+        {
+          "fraction": 0.2,
+          "model_gain": 493.2792,
+          "random_gain": 539.2986
+        },
+        {
+          "fraction": 0.25,
+          "model_gain": 623.7079,
+          "random_gain": 674.1865
+        },
+        {
+          "fraction": 0.3,
+          "model_gain": 1262.0858,
+          "random_gain": 808.8214
+        },
+        {
+          "fraction": 0.35,
+          "model_gain": 1085.832,
+          "random_gain": 943.7093
+        },
+        {
+          "fraction": 0.4,
+          "model_gain": 1328.1452,
+          "random_gain": 1078.5972
+        },
+        {
+          "fraction": 0.45,
+          "model_gain": 1433.9752,
+          "random_gain": 1213.2321
+        },
+        {
+          "fraction": 0.5,
+          "model_gain": 1436.6974,
+          "random_gain": 1348.12
+        },
+        {
+          "fraction": 0.55,
+          "model_gain": 1692.4548,
+          "random_gain": 1483.0079
+        },
+        {
+          "fraction": 0.6,
+          "model_gain": 1634.3616,
+          "random_gain": 1617.6428
+        },
+        {
+          "fraction": 0.65,
+          "model_gain": 1648.5556,
+          "random_gain": 1752.5307
+        },
+        {
+          "fraction": 0.7,
+          "model_gain": 2020.0631,
+          "random_gain": 1887.4186
+        },
+        {
+          "fraction": 0.75,
+          "model_gain": 2543.2373,
+          "random_gain": 2022.0535
+        },
+        {
+          "fraction": 0.8,
+          "model_gain": 2560.8686,
+          "random_gain": 2156.9414
+        },
+        {
+          "fraction": 0.85,
+          "model_gain": 2609.8613,
+          "random_gain": 2291.8293
+        },
+        {
+          "fraction": 0.8999,
+          "model_gain": 2601.8513,
+          "random_gain": 2426.4642
+        },
+        {
+          "fraction": 0.95,
+          "model_gain": 3163.1552,
           "random_gain": 2561.3521
         },
         {
@@ -1304,117 +1304,117 @@
   "quadrant_summary": [
     {
       "quadrant": "Lost Causes",
-      "customers": 762,
-      "avg_history": 190.8181,
-      "avg_recency": 7.4409,
-      "avg_pred_conv_uplift": 0.0003,
-      "avg_pred_spend_uplift": 0.0416
+      "customers": 315,
+      "avg_history": 113.3321,
+      "avg_recency": 8.6952,
+      "avg_pred_conv_uplift": 0.0014,
+      "avg_pred_spend_uplift": 0.3171
     },
     {
       "quadrant": "Persuadables",
-      "customers": 7551,
-      "avg_history": 253.2631,
-      "avg_recency": 5.8047,
-      "avg_pred_conv_uplift": 0.0124,
-      "avg_pred_spend_uplift": 1.4684
+      "customers": 8659,
+      "avg_history": 261.0235,
+      "avg_recency": 5.8163,
+      "avg_pred_conv_uplift": 0.0089,
+      "avg_pred_spend_uplift": 1.0626
     },
     {
       "quadrant": "Sleeping Dogs",
-      "customers": 1524,
-      "avg_history": 279.0193,
-      "avg_recency": 4.8018,
-      "avg_pred_conv_uplift": -0.0117,
-      "avg_pred_spend_uplift": -1.3458
+      "customers": 547,
+      "avg_history": 293.5657,
+      "avg_recency": 2.9689,
+      "avg_pred_conv_uplift": -0.007,
+      "avg_pred_spend_uplift": -0.2512
     },
     {
       "quadrant": "Sure Things",
-      "customers": 817,
-      "avg_history": 167.7757,
-      "avg_recency": 5.4969,
-      "avg_pred_conv_uplift": 0.0001,
-      "avg_pred_spend_uplift": 0.0145
+      "customers": 1133,
+      "avg_history": 144.4031,
+      "avg_recency": 5.8111,
+      "avg_pred_conv_uplift": 0.0003,
+      "avg_pred_spend_uplift": 0.1584
     }
   ],
   "shap_drivers": [
     {
       "feature": "spend_velocity",
-      "mean_abs_shap": 0.006688,
-      "mean_signed_shap": -0.003868
+      "mean_abs_shap": 0.002773,
+      "mean_signed_shap": -0.000999
     },
     {
       "feature": "history",
-      "mean_abs_shap": 0.005402,
-      "mean_signed_shap": 0.003297
+      "mean_abs_shap": 0.002626,
+      "mean_signed_shap": 0.000979
     },
     {
       "feature": "dual_category",
-      "mean_abs_shap": 0.002065,
-      "mean_signed_shap": 0.000202
+      "mean_abs_shap": 0.001504,
+      "mean_signed_shap": 4e-05
     },
     {
       "feature": "recency",
-      "mean_abs_shap": 0.00172,
-      "mean_signed_shap": 0.000265
+      "mean_abs_shap": 0.000732,
+      "mean_signed_shap": -1e-06
     },
     {
       "feature": "zip_urban",
-      "mean_abs_shap": 0.001351,
-      "mean_signed_shap": 4.8e-05
-    },
-    {
-      "feature": "log_history",
-      "mean_abs_shap": 0.001343,
-      "mean_signed_shap": 0.00094
-    },
-    {
-      "feature": "newbie",
-      "mean_abs_shap": 0.001201,
-      "mean_signed_shap": -4.5e-05
-    },
-    {
-      "feature": "mens",
-      "mean_abs_shap": 0.000888,
-      "mean_signed_shap": 5.7e-05
-    },
-    {
-      "feature": "channel_web",
-      "mean_abs_shap": 0.000869,
-      "mean_signed_shap": -2e-05
-    },
-    {
-      "feature": "zip_rural",
-      "mean_abs_shap": 0.00084,
-      "mean_signed_shap": 1.8e-05
-    },
-    {
-      "feature": "channel_phone",
-      "mean_abs_shap": 0.000827,
-      "mean_signed_shap": 4.7e-05
-    },
-    {
-      "feature": "womens",
-      "mean_abs_shap": 0.000759,
-      "mean_signed_shap": -5e-06
-    },
-    {
-      "feature": "zip_suburban",
-      "mean_abs_shap": 0.000649,
-      "mean_signed_shap": 2.1e-05
-    },
-    {
-      "feature": "channel_multichannel",
-      "mean_abs_shap": 0.000507,
-      "mean_signed_shap": -1.1e-05
+      "mean_abs_shap": 0.000727,
+      "mean_signed_shap": -0.0
     },
     {
       "feature": "lapsed_high_value",
-      "mean_abs_shap": 0.00046,
-      "mean_signed_shap": 6.1e-05
+      "mean_abs_shap": 0.000638,
+      "mean_signed_shap": 7e-05
+    },
+    {
+      "feature": "zip_rural",
+      "mean_abs_shap": 0.000513,
+      "mean_signed_shap": -6e-06
+    },
+    {
+      "feature": "newbie",
+      "mean_abs_shap": 0.000501,
+      "mean_signed_shap": -8e-06
+    },
+    {
+      "feature": "channel_multichannel",
+      "mean_abs_shap": 0.000477,
+      "mean_signed_shap": 4.4e-05
+    },
+    {
+      "feature": "channel_web",
+      "mean_abs_shap": 0.000375,
+      "mean_signed_shap": -9e-06
+    },
+    {
+      "feature": "womens",
+      "mean_abs_shap": 0.000293,
+      "mean_signed_shap": -7e-06
+    },
+    {
+      "feature": "zip_suburban",
+      "mean_abs_shap": 0.000213,
+      "mean_signed_shap": 1e-05
+    },
+    {
+      "feature": "mens",
+      "mean_abs_shap": 0.000196,
+      "mean_signed_shap": -4e-06
     },
     {
       "feature": "history_tier",
-      "mean_abs_shap": 0.000415,
-      "mean_signed_shap": -0.00019
+      "mean_abs_shap": 0.000178,
+      "mean_signed_shap": -3.1e-05
+    },
+    {
+      "feature": "channel_phone",
+      "mean_abs_shap": 7.7e-05,
+      "mean_signed_shap": -3e-06
+    },
+    {
+      "feature": "log_history",
+      "mean_abs_shap": 0.0,
+      "mean_signed_shap": 0.0
     }
   ],
   "optimization_parameters": {
@@ -1428,19 +1428,19 @@
     "uplift_optimizer": {
       "n_targeted": 2000,
       "campaign_cost": 500.0,
-      "incremental_conversions": 19.95,
-      "incremental_spend": 2250.54,
-      "net_profit": 512.74,
-      "roi_pct": 102.55,
-      "expected_net_profit_model": 2373.28
+      "incremental_conversions": 21.02,
+      "incremental_spend": 1316.8,
+      "net_profit": 92.56,
+      "roi_pct": 18.51,
+      "expected_net_profit_model": 1853.97
     },
     "propensity_baseline": {
       "n_targeted": 2000,
       "campaign_cost": 500.0,
-      "incremental_conversions": 17.92,
-      "incremental_spend": 1761.24,
-      "net_profit": 292.56,
-      "roi_pct": 58.51
+      "incremental_conversions": 23.05,
+      "incremental_spend": 1206.09,
+      "net_profit": 42.74,
+      "roi_pct": 8.55
     },
     "send_to_everyone": {
       "n_targeted": 10654,

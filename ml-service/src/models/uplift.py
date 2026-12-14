@@ -1,14 +1,14 @@
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier, LGBMRegressor
 from sklearn.base import clone
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.model_selection import StratifiedKFold
 
 
-def _make_outcome_estimator(lgbm_params: dict, outcome_type: str):
+def _make_outcome_estimator(model_params: dict, outcome_type: str):
     if outcome_type == "binary":
-        return LGBMClassifier(**lgbm_params)
-    return LGBMRegressor(**lgbm_params)
+        return HistGradientBoostingClassifier(**model_params)
+    return HistGradientBoostingRegressor(**model_params)
 
 
 def _predict_outcome(model, X: pd.DataFrame, outcome_type: str) -> np.ndarray:
@@ -18,8 +18,8 @@ def _predict_outcome(model, X: pd.DataFrame, outcome_type: str) -> np.ndarray:
 
 
 class TLearner:
-    def __init__(self, lgbm_params: dict, outcome_type: str = "binary"):
-        self.lgbm_params = dict(lgbm_params)
+    def __init__(self, model_params: dict, outcome_type: str = "binary"):
+        self.model_params = dict(model_params)
         self.outcome_type = outcome_type
         self.model_t = None
         self.model_c = None
@@ -27,8 +27,8 @@ class TLearner:
     def fit(self, X: pd.DataFrame, t: np.ndarray, y: np.ndarray) -> "TLearner":
         t_idx = np.flatnonzero(t == 1)
         c_idx = np.flatnonzero(t == 0)
-        self.model_t = _make_outcome_estimator(self.lgbm_params, self.outcome_type)
-        self.model_c = _make_outcome_estimator(self.lgbm_params, self.outcome_type)
+        self.model_t = _make_outcome_estimator(self.model_params, self.outcome_type)
+        self.model_c = _make_outcome_estimator(self.model_params, self.outcome_type)
         self.model_t.fit(X.iloc[t_idx], y[t_idx])
         self.model_c.fit(X.iloc[c_idx], y[c_idx])
         return self
@@ -45,8 +45,8 @@ class TLearner:
 
 
 class XLearner:
-    def __init__(self, lgbm_params: dict, outcome_type: str = "binary"):
-        self.lgbm_params = dict(lgbm_params)
+    def __init__(self, model_params: dict, outcome_type: str = "binary"):
+        self.model_params = dict(model_params)
         self.outcome_type = outcome_type
         self.mu0_model = None
         self.mu1_model = None
@@ -57,20 +57,20 @@ class XLearner:
     def fit(self, X: pd.DataFrame, t: np.ndarray, y: np.ndarray) -> "XLearner":
         t_idx = np.flatnonzero(t == 1)
         c_idx = np.flatnonzero(t == 0)
-        self.mu0_model = _make_outcome_estimator(self.lgbm_params, self.outcome_type)
-        self.mu1_model = _make_outcome_estimator(self.lgbm_params, self.outcome_type)
+        self.mu0_model = _make_outcome_estimator(self.model_params, self.outcome_type)
+        self.mu1_model = _make_outcome_estimator(self.model_params, self.outcome_type)
         self.mu0_model.fit(X.iloc[c_idx], y[c_idx])
         self.mu1_model.fit(X.iloc[t_idx], y[t_idx])
 
         d1 = y[t_idx] - _predict_outcome(self.mu0_model, X.iloc[t_idx], self.outcome_type)
         d0 = _predict_outcome(self.mu1_model, X.iloc[c_idx], self.outcome_type) - y[c_idx]
 
-        self.tau1_model = LGBMRegressor(**self.lgbm_params)
-        self.tau0_model = LGBMRegressor(**self.lgbm_params)
+        self.tau1_model = HistGradientBoostingRegressor(**self.model_params)
+        self.tau0_model = HistGradientBoostingRegressor(**self.model_params)
         self.tau1_model.fit(X.iloc[t_idx], d1)
         self.tau0_model.fit(X.iloc[c_idx], d0)
 
-        self.propensity_model = LGBMClassifier(**self.lgbm_params)
+        self.propensity_model = HistGradientBoostingClassifier(**self.model_params)
         self.propensity_model.fit(X, t)
         return self
 
@@ -82,8 +82,8 @@ class XLearner:
 
 
 class RLearner:
-    def __init__(self, lgbm_params: dict, outcome_type: str = "binary", n_folds: int = 5):
-        self.lgbm_params = dict(lgbm_params)
+    def __init__(self, model_params: dict, outcome_type: str = "binary", n_folds: int = 5):
+        self.model_params = dict(model_params)
         self.outcome_type = outcome_type
         self.n_folds = n_folds
         self.effect_model = None
@@ -94,8 +94,8 @@ class RLearner:
         e_hat = np.zeros(len(X), dtype=float)
 
         for train_idx, val_idx in skf.split(X, t):
-            m_model = _make_outcome_estimator(self.lgbm_params, self.outcome_type)
-            e_model = LGBMClassifier(**self.lgbm_params)
+            m_model = _make_outcome_estimator(self.model_params, self.outcome_type)
+            e_model = HistGradientBoostingClassifier(**self.model_params)
             m_model.fit(X.iloc[train_idx], y[train_idx])
             e_model.fit(X.iloc[train_idx], t[train_idx])
             m_hat[val_idx] = _predict_outcome(m_model, X.iloc[val_idx], self.outcome_type)
@@ -107,7 +107,7 @@ class RLearner:
         pseudo_y = y_res[valid_idx] / t_res[valid_idx]
         weights = t_res[valid_idx] ** 2
 
-        self.effect_model = LGBMRegressor(**self.lgbm_params)
+        self.effect_model = HistGradientBoostingRegressor(**self.model_params)
         self.effect_model.fit(X.iloc[valid_idx], pseudo_y, sample_weight=weights)
         return self
 
@@ -116,8 +116,8 @@ class RLearner:
 
 
 class DRLearner:
-    def __init__(self, lgbm_params: dict, outcome_type: str = "binary", n_folds: int = 5):
-        self.lgbm_params = dict(lgbm_params)
+    def __init__(self, model_params: dict, outcome_type: str = "binary", n_folds: int = 5):
+        self.model_params = dict(model_params)
         self.outcome_type = outcome_type
         self.n_folds = n_folds
         self.effect_model = None
@@ -136,9 +136,9 @@ class DRLearner:
             t_idx_fold = np.flatnonzero(t_tr == 1)
             c_idx_fold = np.flatnonzero(t_tr == 0)
 
-            m0 = _make_outcome_estimator(self.lgbm_params, self.outcome_type)
-            m1 = _make_outcome_estimator(self.lgbm_params, self.outcome_type)
-            e_mod = LGBMClassifier(**self.lgbm_params)
+            m0 = _make_outcome_estimator(self.model_params, self.outcome_type)
+            m1 = _make_outcome_estimator(self.model_params, self.outcome_type)
+            e_mod = HistGradientBoostingClassifier(**self.model_params)
 
             m0.fit(X_tr.iloc[c_idx_fold], y_tr[c_idx_fold])
             m1.fit(X_tr.iloc[t_idx_fold], y_tr[t_idx_fold])
@@ -154,13 +154,13 @@ class DRLearner:
             - ((1.0 - t) * (y - mu0_oof) / (1.0 - e_oof))
         )
 
-        self.effect_model = LGBMRegressor(**self.lgbm_params)
+        self.effect_model = HistGradientBoostingRegressor(**self.model_params)
         self.effect_model.fit(X, psi)
 
         t_idx = np.flatnonzero(t == 1)
         c_idx = np.flatnonzero(t == 0)
-        self.mu0_full = clone(_make_outcome_estimator(self.lgbm_params, self.outcome_type))
-        self.mu1_full = clone(_make_outcome_estimator(self.lgbm_params, self.outcome_type))
+        self.mu0_full = clone(_make_outcome_estimator(self.model_params, self.outcome_type))
+        self.mu1_full = clone(_make_outcome_estimator(self.model_params, self.outcome_type))
         self.mu0_full.fit(X.iloc[c_idx], y[c_idx])
         self.mu1_full.fit(X.iloc[t_idx], y[t_idx])
         return self
@@ -175,8 +175,8 @@ class DRLearner:
 
 
 class HurdleSpendUplift:
-    def __init__(self, lgbm_params: dict, conv_uplift_model):
-        self.lgbm_params = dict(lgbm_params)
+    def __init__(self, model_params: dict, conv_uplift_model):
+        self.model_params = dict(model_params)
         self.conv_uplift_model = conv_uplift_model
         self.basket_model = None
         self.global_avg_basket = 0.0
@@ -184,11 +184,11 @@ class HurdleSpendUplift:
     def fit(self, X: pd.DataFrame, y_conv: np.ndarray, y_spend: np.ndarray) -> "HurdleSpendUplift":
         conv_idx = np.flatnonzero(y_conv == 1)
         self.global_avg_basket = float(np.mean(y_spend[conv_idx])) if len(conv_idx) > 0 else 0.0
-        basket_params = dict(self.lgbm_params)
+        basket_params = dict(self.model_params)
         basket_params["max_depth"] = 3
-        basket_params["n_estimators"] = 80
-        basket_params["min_child_samples"] = 30
-        self.basket_model = LGBMRegressor(**basket_params)
+        basket_params["max_iter"] = 80
+        basket_params["min_samples_leaf"] = 30
+        self.basket_model = HistGradientBoostingRegressor(**basket_params)
         if len(conv_idx) >= 30:
             self.basket_model.fit(X.iloc[conv_idx], y_spend[conv_idx])
         else:

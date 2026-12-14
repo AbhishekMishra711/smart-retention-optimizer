@@ -53,18 +53,18 @@ def run(config_path: str | Path = "configs/config.yaml") -> dict:
     y_spend_train = train_df[cfg["data"]["spend_col"]].values
     y_spend_test = test_df[cfg["data"]["spend_col"]].values
 
-    lgbm_params = cfg["model"]["lgbm_params"]
+    model_params = cfg["model"].get("gbdt_params") or cfg["model"]["lgbm_params"]
     n_folds = cfg["model"]["n_folds"]
 
-    propensity_conv = PropensityBaseline(lgbm_params, outcome_type="binary").fit(
+    propensity_conv = PropensityBaseline(model_params, outcome_type="binary").fit(
         X_train, y_conv_train
     )
-    conv_t = TLearner(lgbm_params, outcome_type="binary").fit(X_train, t_train, y_conv_train)
-    conv_x = XLearner(lgbm_params, outcome_type="binary").fit(X_train, t_train, y_conv_train)
-    conv_r = RLearner(lgbm_params, outcome_type="binary", n_folds=n_folds).fit(
+    conv_t = TLearner(model_params, outcome_type="binary").fit(X_train, t_train, y_conv_train)
+    conv_x = XLearner(model_params, outcome_type="binary").fit(X_train, t_train, y_conv_train)
+    conv_r = RLearner(model_params, outcome_type="binary", n_folds=n_folds).fit(
         X_train, t_train, y_conv_train
     )
-    conv_dr = DRLearner(lgbm_params, outcome_type="binary", n_folds=n_folds).fit(
+    conv_dr = DRLearner(model_params, outcome_type="binary", n_folds=n_folds).fit(
         X_train, t_train, y_conv_train
     )
 
@@ -88,16 +88,16 @@ def run(config_path: str | Path = "configs/config.yaml") -> dict:
     )
     best_conv_model = conv_models[best_conv_name]
 
-    spend_hurdle = HurdleSpendUplift(lgbm_params, best_conv_model).fit(
+    spend_hurdle = HurdleSpendUplift(model_params, best_conv_model).fit(
         X_train, y_conv_train, y_spend_train
     )
-    spend_x = XLearner(lgbm_params, outcome_type="continuous").fit(
+    spend_x = XLearner(model_params, outcome_type="continuous").fit(
         X_train, t_train, y_spend_train
     )
-    spend_dr = DRLearner(lgbm_params, outcome_type="continuous", n_folds=n_folds).fit(
+    spend_dr = DRLearner(model_params, outcome_type="continuous", n_folds=n_folds).fit(
         X_train, t_train, y_spend_train
     )
-    spend_t = TLearner(lgbm_params, outcome_type="continuous").fit(
+    spend_t = TLearner(model_params, outcome_type="continuous").fit(
         X_train, t_train, y_spend_train
     )
 

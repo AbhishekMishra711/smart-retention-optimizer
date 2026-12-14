@@ -8,5 +8,5 @@ dist/
 **/server/data/
 **/data/raw/
 **/data/processed/
-**/artifacts/*.joblib
-**/artifacts/*.csv
+**/artifacts/campaign_target_list.csv
+**/artifacts/suppression_list.csv

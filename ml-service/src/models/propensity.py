@@ -1,19 +1,19 @@
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier, LGBMRegressor
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 
 
 class PropensityBaseline:
-    def __init__(self, lgbm_params: dict, outcome_type: str = "binary"):
-        self.lgbm_params = dict(lgbm_params)
+    def __init__(self, model_params: dict, outcome_type: str = "binary"):
+        self.model_params = dict(model_params)
         self.outcome_type = outcome_type
         self.model = None
 
     def fit(self, X: pd.DataFrame, y: np.ndarray) -> "PropensityBaseline":
         if self.outcome_type == "binary":
-            self.model = LGBMClassifier(**self.lgbm_params)
+            self.model = HistGradientBoostingClassifier(**self.model_params)
         else:
-            self.model = LGBMRegressor(**self.lgbm_params)
+            self.model = HistGradientBoostingRegressor(**self.model_params)
         self.model.fit(X, y)
         return self
 
