@@ -1,0 +1,31 @@
+data:
+  url: "http://www.minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+  raw_path: "data/raw/hillstrom.csv"
+  processed_dir: "data/processed"
+  treatment_campaign: "Mens E-Mail"
+  control_campaign: "No E-Mail"
+  target_col: "conversion"
+  spend_col: "spend"
+  test_size: 0.25
+  random_state: 42
+
+model:
+  n_folds: 5
+  lgbm_params:
+    n_estimators: 200
+    learning_rate: 0.04
+    num_leaves: 31
+    min_child_samples: 40
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    verbosity: -1
+
+business:
+  offer_cost: 0.25
+  gross_margin: 0.45
+  monthly_budget: 500.0
+  min_uplift_threshold: 0.0
+  exclude_sleeping_dogs: true
+
+artifacts_dir: "artifacts"

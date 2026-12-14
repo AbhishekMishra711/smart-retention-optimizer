@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+.env
+**/server/data/
+**/data/raw/
+**/data/processed/
+**/artifacts/*.joblib
+**/artifacts/*.csv
