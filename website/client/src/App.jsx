@@ -75,25 +75,25 @@ export default function App() {
           className="h-[2px] bg-[#10E59A] transition-[width] duration-150 ease-out"
           style={{ width: `${scrollPct}%` }}
         />
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-5">
+          <div className="flex items-center gap-10">
             <button
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-white transition hover:opacity-85"
+              className="inline-flex items-center gap-3 text-xl font-bold tracking-tight text-white transition hover:opacity-85"
             >
-              <RetentionMark className="h-6 w-6" />
+              <RetentionMark className="h-8 w-8" />
               <span>Retention</span>
             </button>
 
-            <nav className="hidden items-center gap-6 sm:flex">
+            <nav className="hidden items-center gap-7 sm:flex">
               {NAV_ITEMS.map((item) => (
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className={`text-sm transition ${
+                  className={`text-[15px] transition ${
                     route === item.path
-                      ? "font-medium text-white"
-                      : "text-neutral-400 hover:text-white"
+                      ? "font-semibold text-white"
+                      : "font-medium text-neutral-400 hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -104,7 +104,7 @@ export default function App() {
 
           <button
             onClick={() => navigate("/simulator")}
-            className="hidden rounded-full border border-white/15 px-4 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-white/40 hover:text-white sm:inline-flex"
+            className="hidden rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-neutral-100 transition hover:border-white/50 hover:bg-white/[0.06] hover:text-white sm:inline-flex"
           >
             Try Planner
           </button>
