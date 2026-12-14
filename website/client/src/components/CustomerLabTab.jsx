@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Info, Loader2 } from "lucide-react";
 import { api } from "../api";
 import { deltaColorClass, formatCurrencyDelta, formatPercentDelta } from "../format";
 
@@ -8,29 +8,52 @@ const QUADRANTS = ["All", "Persuadables", "Sleeping Dogs", "Sure Things", "Lost 
 const OUTCOME_GUIDE = [
   {
     name: "Persuadables",
-    action: "SEND_OFFER",
-    desc: "Unlikely to buy on their own, but convert when sent an offer. Target these users.",
+    action: "Send Offer",
     positive: true,
+    short: "Unlikely to buy on their own, but buy more when given an offer.",
+    sample: { recency: "9", history: "450", channel: "Multichannel", zipCode: "Urban", mens: true, womens: true, newbie: false },
   },
   {
     name: "Sure Things",
-    action: "SUPPRESS",
-    desc: "Will buy anyway without a discount. Suppress to protect margin.",
+    action: "Skip Offer",
     positive: false,
+    short: "Likely to buy anyway without any discount—skip to save margin.",
+    sample: { recency: "2", history: "220", channel: "Web", zipCode: "Suburban", mens: true, womens: false, newbie: false },
   },
   {
     name: "Lost Causes",
-    action: "SUPPRESS",
-    desc: "Unlikely to convert even with an offer. Save contact budget.",
+    action: "Skip Offer",
     positive: false,
+    short: "Unlikely to buy even after receiving an offer—save your budget.",
+    sample: { recency: "11", history: "45", channel: "Phone", zipCode: "Rural", mens: false, womens: true, newbie: true },
   },
   {
     name: "Sleeping Dogs",
-    action: "SUPPRESS",
-    desc: "Outreach reduces purchase likelihood (negative uplift). Exclude completely.",
+    action: "Skip Offer",
     positive: false,
+    short: "Sending a promo reduces their likelihood to buy—do not disturb.",
+    sample: { recency: "3", history: "560", channel: "Multichannel", zipCode: "Urban", mens: true, womens: false, newbie: false },
   },
 ];
+
+const FEATURE_LABELS = {
+  history: "Past Total Spend",
+  log_history: "Spend Scale",
+  spend_velocity: "Monthly Spend Pace",
+  recency: "Months Since Last Order",
+  dual_category: "Shops Men's & Women's",
+  mens: "Men's Category Buyer",
+  womens: "Women's Category Buyer",
+  newbie: "New Customer",
+  history_tier: "Spend Tier",
+  lapsed_high_value: "Lapsed High-Value Buyer",
+  channel_web: "Web Channel",
+  channel_phone: "Phone Channel",
+  channel_multichannel: "Multichannel Buyer",
+  zip_urban: "Urban Area",
+  zip_suburban: "Suburban Area",
+  zip_rural: "Rural Area",
+};
 
 function inferHistorySegment(history) {
   if (history < 100) return "1) $0 - $100";
@@ -42,20 +65,32 @@ function inferHistorySegment(history) {
   return "7) $1,000 +";
 }
 
+function QuadrantInfoBadge({ quadrant }) {
+  const info = OUTCOME_GUIDE.find((q) => q.name === quadrant);
+  if (!info) return null;
+  return (
+    <span className="group relative inline-flex items-center">
+      <button
+        type="button"
+        aria-label={`About ${quadrant}`}
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/20 text-neutral-400 transition hover:border-white/50 hover:text-white focus:outline-none"
+      >
+        <Info className="h-3 w-3" />
+      </button>
+      <span className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-xl border border-white/15 bg-[#121212] px-3 py-2 text-xs font-normal leading-relaxed text-neutral-200 opacity-0 shadow-xl transition duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+        {info.short}
+      </span>
+    </span>
+  );
+}
+
 export default function CustomerLabTab() {
-  const [quadrant, setQuadrant] = useState("All");
-  const [customers, setCustomers] = useState([]);
-  const [listLoading, setListLoading] = useState(false);
-
-  const [selected, setSelected] = useState(null);
-  const [inspectLoading, setInspectLoading] = useState(false);
-
   const [recencyInput, setRecencyInput] = useState("8");
   const [historyInput, setHistoryInput] = useState("320");
   const [channel, setChannel] = useState("Multichannel");
   const [zipCode, setZipCode] = useState("Urban");
   const [mens, setMens] = useState(true);
-  const [womens, setWomens] = useState(false);
+  const [womens, setWomens] = useState(true);
   const [newbie, setNewbie] = useState(false);
 
   const [customPred, setCustomPred] = useState(null);
@@ -63,7 +98,53 @@ export default function CustomerLabTab() {
   const [scoreError, setScoreError] = useState(null);
   const [scoredAt, setScoredAt] = useState(null);
 
+  const [showBrowser, setShowBrowser] = useState(false);
+  const [quadrant, setQuadrant] = useState("All");
+  const [customers, setCustomers] = useState([]);
+  const [listLoading, setListLoading] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [inspectLoading, setInspectLoading] = useState(false);
+
+  const runScore = async (overrides) => {
+    const rVal = Number(overrides?.recency ?? recencyInput);
+    const hVal = Number(overrides?.history ?? historyInput);
+    if (!Number.isFinite(rVal) || rVal < 0 || rVal > 60) {
+      setScoreError("Enter a valid Recency between 0 and 60 months.");
+      return;
+    }
+    if (!Number.isFinite(hVal) || hVal < 0) {
+      setScoreError("Enter a valid Past Spend ($0 or higher).");
+      return;
+    }
+
+    setScoring(true);
+    setScoreError(null);
+    try {
+      const res = await api.predictCustomer({
+        recency: rVal,
+        history: hVal,
+        history_segment: inferHistorySegment(hVal),
+        mens: (overrides?.mens ?? mens) ? 1 : 0,
+        womens: (overrides?.womens ?? womens) ? 1 : 0,
+        zip_code: overrides?.zipCode ?? zipCode,
+        newbie: (overrides?.newbie ?? newbie) ? 1 : 0,
+        channel: overrides?.channel ?? channel,
+      });
+      setCustomPred(res);
+      setScoredAt(new Date().toLocaleTimeString());
+    } catch (err) {
+      setScoreError(err.message);
+    } finally {
+      setScoring(false);
+    }
+  };
+
   useEffect(() => {
+    runScore();
+  }, []);
+
+  useEffect(() => {
+    if (!showBrowser) return;
     setListLoading(true);
     api
       .getCustomers(quadrant)
@@ -75,7 +156,7 @@ export default function CustomerLabTab() {
         }
       })
       .finally(() => setListLoading(false));
-  }, [quadrant]);
+  }, [showBrowser, quadrant]);
 
   const handleInspect = async (id) => {
     setInspectLoading(true);
@@ -87,164 +168,221 @@ export default function CustomerLabTab() {
     }
   };
 
-  const handlePredict = async (e) => {
-    e.preventDefault();
-    const recencyVal = Number(recencyInput);
-    const historyVal = Number(historyInput);
-    if (!Number.isFinite(recencyVal) || recencyVal < 0 || recencyVal > 60) {
-      setScoreError("Enter a valid Recency between 0 and 60 months.");
-      return;
-    }
-    if (!Number.isFinite(historyVal) || historyVal < 0) {
-      setScoreError("Enter a valid Past Spend ($0 or higher).");
-      return;
-    }
-
-    setScoring(true);
-    setScoreError(null);
-    try {
-      const res = await api.predictCustomer({
-        recency: recencyVal,
-        history: historyVal,
-        history_segment: inferHistorySegment(historyVal),
-        mens: mens ? 1 : 0,
-        womens: womens ? 1 : 0,
-        zip_code: zipCode,
-        newbie: newbie ? 1 : 0,
-        channel,
-      });
-      setCustomPred(res);
-      setScoredAt(new Date().toLocaleTimeString());
-    } catch (err) {
-      setScoreError(err.message);
-    } finally {
-      setScoring(false);
-    }
+  const applySample = (sample) => {
+    setRecencyInput(sample.recency);
+    setHistoryInput(sample.history);
+    setChannel(sample.channel);
+    setZipCode(sample.zipCode);
+    setMens(sample.mens);
+    setWomens(sample.womens);
+    setNewbie(sample.newbie);
+    runScore(sample);
   };
 
+  const matchedOutcome = OUTCOME_GUIDE.find((q) => q.name === customPred?.quadrant);
+
   return (
-    <div className="space-y-8 py-6">
+    <div className="space-y-10 py-6">
       <div className="border-b border-white/10 pb-6">
-        <div className="font-mono text-xs text-neutral-500">CHECK CUSTOMER</div>
+        <div className="text-xs font-semibold tracking-wider text-[#10E59A] uppercase">
+          Check Customer
+        </div>
         <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
           Should You Send This Customer an Offer?
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
-          Click any real customer below or enter your own customer details to see whether an offer
-          will actually make them buy more—or waste money.
+          Enter customer details on the left to instantly see which group they fall into, whether
+          to send or skip the offer, and why.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-medium text-white">Scored Customers</h3>
-                {listLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-400" />}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {QUADRANTS.map((q) => (
-                  <button
-                    key={q}
-                    onClick={() => setQuadrant(q)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                      quadrant === q
-                        ? "bg-white text-black"
-                        : "border border-white/10 text-neutral-400 hover:border-white/30 hover:text-white"
-                    }`}
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="max-h-96 overflow-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 border-b border-white/10 bg-[#0d0d0d] text-neutral-500">
-                  <tr>
-                    <th className="py-2 pr-3 font-medium">ID</th>
-                    <th className="py-2 pr-3 font-medium">Group (Quadrant)</th>
-                    <th className="py-2 pr-3 font-medium">Last Order</th>
-                    <th className="py-2 pr-3 font-medium">Past Spend</th>
-                    <th className="py-2 pr-3 font-medium">Buy Chance Lift</th>
-                    <th className="py-2 font-medium">Extra Spend</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {customers.map((c) => {
-                    const isSelected = selected?.customer?.customer_id === c.customer_id;
-                    return (
-                      <tr
-                        key={c.customer_id}
-                        onClick={() => handleInspect(c.customer_id)}
-                        className={`cursor-pointer transition hover:bg-white/[0.04] ${
-                          isSelected ? "bg-white/[0.07]" : ""
-                        }`}
-                      >
-                        <td className="py-2.5 pr-3 font-mono text-white">#{c.customer_id}</td>
-                        <td className="py-2.5 pr-3 text-neutral-300">{c.quadrant}</td>
-                        <td className="py-2.5 pr-3 text-neutral-400">{c.recency}m</td>
-                        <td className="py-2.5 pr-3 text-neutral-300">${c.history.toFixed(0)}</td>
-                        <td className={`py-2.5 pr-3 font-mono ${deltaColorClass(c.pred_conv_uplift)}`}>
-                          {formatPercentDelta(c.pred_conv_uplift)}
-                        </td>
-                        <td className={`py-2.5 font-mono ${deltaColorClass(c.pred_spend_uplift)}`}>
-                          {formatCurrencyDelta(c.pred_spend_uplift)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+        <div className="lg:col-span-6 rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
+          <div className="mb-5">
+            <h3 className="text-base font-medium text-white">Customer Profile</h3>
+            <p className="mt-1 text-xs text-neutral-400">
+              Type any customer attributes to run live prediction.
+            </p>
           </div>
 
-          {selected && (
-            <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              runScore();
+            }}
+            className="space-y-4 text-sm"
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1.5">
+                <span className="text-xs text-neutral-400">Months Since Last Order</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={recencyInput}
+                  onChange={(e) => setRecencyInput(e.target.value)}
+                  placeholder="e.g. 6"
+                  className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-600 focus:border-white/40 focus:outline-none"
+                />
+              </label>
+
+              <label className="space-y-1.5">
+                <span className="text-xs text-neutral-400">Past Spend ($)</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={historyInput}
+                  onChange={(e) => setHistoryInput(e.target.value)}
+                  placeholder="e.g. 320"
+                  className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-600 focus:border-white/40 focus:outline-none"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1.5">
+                <span className="text-xs text-neutral-400">Shopping Channel</span>
+                <select
+                  value={channel}
+                  onChange={(e) => setChannel(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white focus:border-white/40 focus:outline-none"
+                >
+                  <option>Web</option>
+                  <option>Phone</option>
+                  <option>Multichannel</option>
+                </select>
+              </label>
+
+              <label className="space-y-1.5">
+                <span className="text-xs text-neutral-400">Location Area</span>
+                <select
+                  value={zipCode}
+                  onChange={(e) => setZipCode(e.target.value)}
+                  className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white focus:border-white/40 focus:outline-none"
+                >
+                  <option>Urban</option>
+                  <option>Suburban</option>
+                  <option>Rural</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap gap-4 pt-1 text-xs text-neutral-300">
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={mens}
+                  onChange={(e) => setMens(e.target.checked)}
+                  className="accent-white"
+                />
+                Bought Men&apos;s
+              </label>
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={womens}
+                  onChange={(e) => setWomens(e.target.checked)}
+                  className="accent-white"
+                />
+                Bought Women&apos;s
+              </label>
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={newbie}
+                  onChange={(e) => setNewbie(e.target.checked)}
+                  className="accent-white"
+                />
+                New Customer
+              </label>
+            </div>
+
+            {scoreError && (
+              <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 px-3 py-2 text-xs text-rose-300">
+                {scoreError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={scoring}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-black transition hover:bg-neutral-200 disabled:opacity-60"
+            >
+              {scoring && <Loader2 className="h-4 w-4 animate-spin" />}
+              {scoring ? "Checking customer..." : "Check This Customer"}
+            </button>
+          </form>
+        </div>
+
+        <div className="lg:col-span-6 rounded-2xl border border-white/15 bg-[#0d0d0d] p-6 flex flex-col justify-between">
+          {!customPred ? (
+            <div className="flex h-full items-center justify-center py-16 text-sm text-neutral-500">
+              {scoring ? "Running model inference..." : "Submit a profile to see recommendation."}
+            </div>
+          ) : (
+            <div className={`space-y-5 transition-opacity ${scoring ? "opacity-50" : "opacity-100"}`}>
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-medium text-white">
-                      Customer #{selected.customer.customer_id} · {selected.customer.quadrant}
-                    </h4>
-                    {inspectLoading && (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-400" />
-                    )}
+                  <div className="text-xs text-neutral-500">Customer Group &amp; Decision</div>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-xl font-semibold text-white">{customPred.quadrant}</span>
+                    <QuadrantInfoBadge quadrant={customPred.quadrant} />
                   </div>
-                  <p className="mt-0.5 text-xs text-neutral-400">
-                    Recency {selected.customer.recency}m · History $
-                    {selected.customer.history.toFixed(2)} · {selected.customer.channel} ·{" "}
-                    {selected.customer.zip_code}
-                  </p>
+                  {matchedOutcome && (
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                      {matchedOutcome.short}
+                    </p>
+                  )}
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    selected.recommended_action === "SEND_OFFER"
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                    customPred.recommended_action === "SEND_OFFER"
                       ? "bg-emerald-500/15 text-emerald-400"
                       : "bg-rose-500/15 text-rose-400"
                   }`}
                 >
-                  {selected.recommended_action === "SEND_OFFER" ? "Send Offer" : "Skip Offer"}
+                  {customPred.recommended_action === "SEND_OFFER" ? "Send Offer" : "Skip Offer"}
                 </span>
               </div>
 
-              <div className="mt-4 space-y-2">
-                <div className="font-mono text-[11px] text-neutral-500">
-                  WHY THIS DECISION (SHAP DRIVERS)
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-xl border border-white/10 bg-black p-4">
+                  <div className="text-neutral-500">Extra Buy Chance (Conv Uplift)</div>
+                  <div
+                    className={`mt-1 text-xl font-semibold ${deltaColorClass(
+                      customPred.pred_conv_uplift
+                    )}`}
+                  >
+                    {formatPercentDelta(customPred.pred_conv_uplift)}
+                  </div>
                 </div>
-                {selected.shap_explanation.top_drivers.map((d) => (
+                <div className="rounded-xl border border-white/10 bg-black p-4">
+                  <div className="text-neutral-500">Extra Revenue (Spend Uplift)</div>
+                  <div
+                    className={`mt-1 text-xl font-semibold ${deltaColorClass(
+                      customPred.pred_spend_uplift
+                    )}`}
+                  >
+                    {formatCurrencyDelta(customPred.pred_spend_uplift)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-white/10 pt-4">
+                <div className="flex items-center justify-between text-xs text-neutral-500">
+                  <span>Why the model made this decision (SHAP)</span>
+                  {scoredAt && <span>Checked {scoredAt}</span>}
+                </div>
+                {customPred.shap_explanation.top_drivers.slice(0, 3).map((d) => (
                   <div
                     key={d.feature}
                     className="flex items-center justify-between rounded-xl border border-white/5 bg-black px-3.5 py-2 text-xs"
                   >
-                    <span className="font-mono text-neutral-300">
-                      {d.feature} = {d.value}
+                    <span className="text-neutral-300">
+                      {FEATURE_LABELS[d.feature] || d.feature}
                     </span>
-                    <span className={`font-mono font-medium ${deltaColorClass(d.shap_impact)}`}>
+                    <span className={`font-semibold ${deltaColorClass(d.shap_impact)}`}>
                       {d.shap_impact >= 0 ? "+" : ""}
-                      {d.shap_impact.toFixed(5)}
+                      {d.shap_impact.toFixed(4)}
                     </span>
                   </div>
                 ))}
@@ -252,174 +390,163 @@ export default function CustomerLabTab() {
             </div>
           )}
         </div>
+      </div>
 
-        <div className="lg:col-span-5 space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-6">
-            <div className="mb-5">
-              <h3 className="text-base font-medium text-white">Live Customer Scorer</h3>
-              <p className="mt-1 text-xs text-neutral-400">
-                Enter attributes to classify a customer into one of the 4 causal outcomes.
-              </p>
-            </div>
+      <div className="space-y-3 border-t border-white/10 pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-white">All 4 Possible Outcomes</h3>
+            <p className="text-xs text-neutral-500">
+              Click any card below to test an example customer from that group.
+            </p>
+          </div>
+        </div>
 
-            <form onSubmit={handlePredict} className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-1.5">
-                  <span className="text-xs text-neutral-400">Recency (Months)</span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={recencyInput}
-                    onChange={(e) => setRecencyInput(e.target.value)}
-                    placeholder="e.g. 6"
-                    className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-neutral-600 focus:border-white/40 focus:outline-none"
-                  />
-                </label>
-
-                <label className="space-y-1.5">
-                  <span className="text-xs text-neutral-400">Past Spend ($)</span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={historyInput}
-                    onChange={(e) => setHistoryInput(e.target.value)}
-                    placeholder="e.g. 320"
-                    className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-neutral-600 focus:border-white/40 focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-1.5">
-                  <span className="text-xs text-neutral-400">Channel</span>
-                  <select
-                    value={channel}
-                    onChange={(e) => setChannel(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white focus:border-white/40 focus:outline-none"
-                  >
-                    <option>Web</option>
-                    <option>Phone</option>
-                    <option>Multichannel</option>
-                  </select>
-                </label>
-
-                <label className="space-y-1.5">
-                  <span className="text-xs text-neutral-400">Area</span>
-                  <select
-                    value={zipCode}
-                    onChange={(e) => setZipCode(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white focus:border-white/40 focus:outline-none"
-                  >
-                    <option>Urban</option>
-                    <option>Suburban</option>
-                    <option>Rural</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="flex flex-wrap gap-4 pt-1 text-xs text-neutral-300">
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={mens}
-                    onChange={(e) => setMens(e.target.checked)}
-                    className="accent-white"
-                  />
-                  Bought Men&apos;s
-                </label>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={womens}
-                    onChange={(e) => setWomens(e.target.checked)}
-                    className="accent-white"
-                  />
-                  Bought Women&apos;s
-                </label>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={newbie}
-                    onChange={(e) => setNewbie(e.target.checked)}
-                    className="accent-white"
-                  />
-                  New Customer
-                </label>
-              </div>
-
-              {scoreError && (
-                <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 px-3 py-2 text-xs text-rose-300">
-                  {scoreError}
-                </div>
-              )}
-
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {OUTCOME_GUIDE.map((item) => {
+            const isCurrent = customPred?.quadrant === item.name;
+            return (
               <button
-                type="submit"
-                disabled={scoring}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-black transition hover:bg-neutral-200 disabled:opacity-60"
-              >
-                {scoring && <Loader2 className="h-4 w-4 animate-spin" />}
-                {scoring ? "Checking customer..." : "Check This Customer"}
-              </button>
-            </form>
-
-            {customPred && (
-              <div
-                className={`mt-6 space-y-4 rounded-2xl border border-white/15 bg-black p-5 transition-opacity ${
-                  scoring ? "opacity-50" : "opacity-100"
+                key={item.name}
+                type="button"
+                onClick={() => applySample(item.sample)}
+                className={`rounded-2xl border p-4 text-left transition ${
+                  isCurrent
+                    ? "border-white/40 bg-[#141414]"
+                    : "border-white/10 bg-[#0d0d0d] hover:border-white/25"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-sm font-semibold text-white">{customPred.quadrant}</div>
-                    {scoredAt && (
-                      <div className="font-mono text-[11px] text-neutral-500">
-                        Scored at {scoredAt}
-                      </div>
-                    )}
-                  </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-white">{item.name}</span>
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      customPred.recommended_action === "SEND_OFFER"
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      item.positive
                         ? "bg-emerald-500/15 text-emerald-400"
                         : "bg-rose-500/15 text-rose-400"
                     }`}
                   >
-                    {customPred.recommended_action === "SEND_OFFER" ? "Send Offer" : "Skip Offer"}
+                    {item.action}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-neutral-400">{item.short}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 pt-6">
+        <button
+          type="button"
+          onClick={() => setShowBrowser((v) => !v)}
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-neutral-300 transition hover:border-white/35 hover:text-white"
+        >
+          {showBrowser ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          {showBrowser ? "Hide Test Dataset Customers" : "Browse Real Test Dataset Customers"}
+        </button>
+
+        {showBrowser && (
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0d0d0d] p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-medium text-white">Held-Out Test Customers</h3>
+                  {listLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-400" />}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUADRANTS.map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => setQuadrant(q)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                        quadrant === q
+                          ? "bg-white text-black"
+                          : "border border-white/10 text-neutral-400 hover:border-white/30 hover:text-white"
+                      }`}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="max-h-80 overflow-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 border-b border-white/10 bg-[#0d0d0d] text-neutral-500">
+                    <tr>
+                      <th className="py-2 pr-3 font-medium">ID</th>
+                      <th className="py-2 pr-3 font-medium">Group</th>
+                      <th className="py-2 pr-3 font-medium">Last Order</th>
+                      <th className="py-2 pr-3 font-medium">Past Spend</th>
+                      <th className="py-2 pr-3 font-medium">Buy Lift</th>
+                      <th className="py-2 font-medium">Spend Lift</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {customers.map((c) => {
+                      const isSelected = selected?.customer?.customer_id === c.customer_id;
+                      return (
+                        <tr
+                          key={c.customer_id}
+                          onClick={() => handleInspect(c.customer_id)}
+                          className={`cursor-pointer transition hover:bg-white/[0.04] ${
+                            isSelected ? "bg-white/[0.07]" : ""
+                          }`}
+                        >
+                          <td className="py-2 pr-3 text-white">#{c.customer_id}</td>
+                          <td className="py-2 pr-3 text-neutral-300">{c.quadrant}</td>
+                          <td className="py-2 pr-3 text-neutral-400">{c.recency}m</td>
+                          <td className="py-2 pr-3 text-neutral-300">${c.history.toFixed(0)}</td>
+                          <td className={`py-2 pr-3 ${deltaColorClass(c.pred_conv_uplift)}`}>
+                            {formatPercentDelta(c.pred_conv_uplift)}
+                          </td>
+                          <td className={`py-2 ${deltaColorClass(c.pred_spend_uplift)}`}>
+                            {formatCurrencyDelta(c.pred_spend_uplift)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {selected && (
+              <div className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-medium text-white">
+                      <span>
+                        Customer #{selected.customer.customer_id} · {selected.customer.quadrant}
+                      </span>
+                      {inspectLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-400" />}
+                    </div>
+                    <p className="mt-0.5 text-xs text-neutral-400">
+                      Last order {selected.customer.recency}m ago · Past spend $
+                      {selected.customer.history.toFixed(2)} · {selected.customer.channel}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      selected.recommended_action === "SEND_OFFER"
+                        ? "bg-emerald-500/15 text-emerald-400"
+                        : "bg-rose-500/15 text-rose-400"
+                    }`}
+                  >
+                    {selected.recommended_action === "SEND_OFFER" ? "Send Offer" : "Skip Offer"}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-xl border border-white/10 bg-[#0d0d0d] p-3">
-                    <div className="text-neutral-500">Extra Buy Chance (Conv Uplift)</div>
+                <div className="space-y-2">
+                  {selected.shap_explanation.top_drivers.map((d) => (
                     <div
-                      className={`mt-1 font-mono text-base font-semibold ${deltaColorClass(
-                        customPred.pred_conv_uplift
-                      )}`}
+                      key={d.feature}
+                      className="flex items-center justify-between rounded-xl border border-white/5 bg-black px-3.5 py-2 text-xs"
                     >
-                      {formatPercentDelta(customPred.pred_conv_uplift)}
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-white/10 bg-[#0d0d0d] p-3">
-                    <div className="text-neutral-500">Extra Revenue (Spend Uplift)</div>
-                    <div
-                      className={`mt-1 font-mono text-base font-semibold ${deltaColorClass(
-                        customPred.pred_spend_uplift
-                      )}`}
-                    >
-                      {formatCurrencyDelta(customPred.pred_spend_uplift)}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 border-t border-white/10 pt-3">
-                  <div className="font-mono text-[11px] text-neutral-500">
-                    WHY THIS DECISION (SHAP DRIVERS)
-                  </div>
-                  {customPred.shap_explanation.top_drivers.slice(0, 3).map((d) => (
-                    <div key={d.feature} className="flex justify-between font-mono text-xs">
-                      <span className="text-neutral-300">{d.feature}</span>
-                      <span className={deltaColorClass(d.shap_impact)}>
+                      <span className="text-neutral-300">
+                        {FEATURE_LABELS[d.feature] || d.feature}
+                      </span>
+                      <span className={`font-medium ${deltaColorClass(d.shap_impact)}`}>
                         {d.shap_impact >= 0 ? "+" : ""}
                         {d.shap_impact.toFixed(4)}
                       </span>
@@ -429,28 +556,7 @@ export default function CustomerLabTab() {
               </div>
             )}
           </div>
-
-          <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 space-y-3">
-            <div className="font-mono text-xs text-neutral-500">POSSIBLE OUTCOMES</div>
-            <div className="space-y-2.5">
-              {OUTCOME_GUIDE.map((item) => (
-                <div key={item.name} className="rounded-xl border border-white/5 bg-black p-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-white">{item.name}</span>
-                    <span
-                      className={`font-mono text-[11px] ${
-                        item.positive ? "text-emerald-400" : "text-rose-400"
-                      }`}
-                    >
-                      {item.action}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
