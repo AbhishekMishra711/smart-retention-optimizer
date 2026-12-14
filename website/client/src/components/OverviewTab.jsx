@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -25,31 +25,34 @@ const QUADRANT_LABELS = {
 const STORY_STEPS = [
   {
     id: 0,
-    tag: "STEP 01 · THE TRAP",
+    tag: "Step 01 · The Trap",
     title: "Why normal AI wastes marketing budget",
     body: "Standard models look for customers most likely to buy. That means you end up sending discounts to loyal regulars who were already about to order—giving away profit for free.",
   },
   {
     id: 1,
-    tag: "STEP 02 · THE FAIR EXPERIMENT",
+    tag: "Step 02 · The Fair Experiment",
     title: "Comparing two identical groups",
     body: "Using 42,613 real customers randomly split into an Email group (21,307) and a No-Email control group (21,306), the system isolates what changed purely because of the email.",
   },
   {
     id: 2,
-    tag: "STEP 03 · THE SMART DECISION",
+    tag: "Step 03 · The Smart Decision",
     title: "Only pay for real extra sales",
     body: "Instead of blasting all 10,654 test users at a loss, the optimizer ranks customers by expected profit after email cost—focusing your budget only on persuadable buyers.",
   },
 ];
 
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
+function useInView(threshold = 0.12) {
+  const [node, setNode] = useState(null);
   const [visible, setVisible] = useState(false);
 
+  const ref = useCallback((el) => {
+    if (el) setNode(el);
+  }, []);
+
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    if (!node) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -59,21 +62,21 @@ function useInView(threshold = 0.2) {
       },
       { threshold }
     );
-    observer.observe(el);
+    observer.observe(node);
     return () => observer.disconnect();
-  }, [threshold]);
+  }, [node, threshold]);
 
   return [ref, visible];
 }
 
 function RevealBlock({ children, className = "", delayMs = 0 }) {
-  const [ref, visible] = useInView(0.15);
+  const [ref, visible] = useInView(0.1);
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
       className={`reveal-section ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+        visible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
       } ${className}`}
     >
       {children}
@@ -84,7 +87,7 @@ function RevealBlock({ children, className = "", delayMs = 0 }) {
 export default function OverviewTab({ overview, onNavigate }) {
   const [activeStory, setActiveStory] = useState(0);
   const stepRefs = useRef([]);
-  const [chartsRef, chartsVisible] = useInView(0.12);
+  const [chartsRef, chartsVisible] = useInView(0.08);
 
   useEffect(() => {
     const observers = stepRefs.current.map((el, idx) => {
@@ -141,11 +144,15 @@ export default function OverviewTab({ overview, onNavigate }) {
     { name: "Message Everyone", net_profit: sendAll.net_profit },
   ];
 
+  const animKey = chartsVisible ? "visible" : "init";
+
   return (
     <div className="space-y-24 py-10">
       <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 animate-fade-up">
         <div className="space-y-5 lg:col-span-7">
-          <div className="font-mono text-xs text-[#10E59A]">SMART CAMPAIGN TARGETING</div>
+          <div className="text-xs font-semibold tracking-wider text-[#10E59A] uppercase">
+            Smart Campaign Targeting
+          </div>
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-5xl">
             Stop paying customers who would buy anyway.
           </h1>
@@ -226,7 +233,9 @@ export default function OverviewTab({ overview, onNavigate }) {
 
       <section className="border-t border-white/10 pt-14">
         <div className="mb-10 max-w-2xl">
-          <div className="font-mono text-xs text-[#10E59A]">HOW IT WORKS</div>
+          <div className="text-xs font-semibold tracking-wider text-[#10E59A] uppercase">
+            How It Works
+          </div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             From random experiment to profitable targeting
           </h2>
@@ -245,7 +254,7 @@ export default function OverviewTab({ overview, onNavigate }) {
                     : "border-white/10 bg-[#080808] opacity-55 hover:opacity-85"
                 }`}
               >
-                <div className="font-mono text-[11px] text-[#10E59A]">{step.tag}</div>
+                <div className="text-xs font-semibold text-[#10E59A]">{step.tag}</div>
                 <h3 className="mt-2 text-lg font-medium text-white">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-400">{step.body}</p>
               </div>
@@ -256,14 +265,14 @@ export default function OverviewTab({ overview, onNavigate }) {
             <div className="sticky top-24 rounded-2xl border border-white/15 bg-[#0a0a0a] p-7 transition-all duration-500">
               {activeStory === 0 && (
                 <div className="space-y-5 animate-fade-up">
-                  <div className="font-mono text-xs text-neutral-400">
-                    STAGE 01 · WHO ACTUALLY NEEDS AN OFFER?
+                  <div className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+                    Stage 01 · Who Actually Needs an Offer?
                   </div>
                   <div className="space-y-3">
                     <div className="rounded-xl border border-white/10 bg-black p-4">
                       <div className="flex justify-between text-xs">
                         <span className="font-medium text-white">Regular Shopper (Sure Thing)</span>
-                        <span className="font-mono text-rose-400">Waste of discount</span>
+                        <span className="font-medium text-rose-400">Waste of discount</span>
                       </div>
                       <div className="mt-2 h-2 w-full rounded-full bg-white/10">
                         <div className="h-2 w-4/5 rounded-full bg-neutral-500 transition-all duration-700" />
@@ -272,7 +281,7 @@ export default function OverviewTab({ overview, onNavigate }) {
                     <div className="rounded-xl border border-[#10E59A]/40 bg-black p-4">
                       <div className="flex justify-between text-xs">
                         <span className="font-medium text-white">Hesitant Buyer (Persuadable)</span>
-                        <span className="font-mono text-[#10E59A]">Target here</span>
+                        <span className="font-medium text-[#10E59A]">Target here</span>
                       </div>
                       <div className="mt-2 h-2 w-full rounded-full bg-white/10">
                         <div className="h-2 w-11/12 rounded-full bg-[#10E59A] transition-all duration-700" />
@@ -287,13 +296,13 @@ export default function OverviewTab({ overview, onNavigate }) {
 
               {activeStory === 1 && (
                 <div className="space-y-5 animate-fade-up">
-                  <div className="font-mono text-xs text-neutral-400">
-                    STAGE 02 · BALANCED A/B EXPERIMENT AUDIT
+                  <div className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+                    Stage 02 · Balanced A/B Experiment Audit
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="rounded-xl border border-white/10 bg-black p-4">
                       <div className="text-xs text-neutral-500">Email Group</div>
-                      <div className="mt-1 font-mono text-2xl font-semibold text-[#10E59A]">
+                      <div className="mt-1 text-2xl font-semibold text-[#10E59A]">
                         {audit.n_treated.toLocaleString()}
                       </div>
                       <div className="mt-1 text-xs text-neutral-400">
@@ -302,7 +311,7 @@ export default function OverviewTab({ overview, onNavigate }) {
                     </div>
                     <div className="rounded-xl border border-white/10 bg-black p-4">
                       <div className="text-xs text-neutral-500">No-Email Control</div>
-                      <div className="mt-1 font-mono text-2xl font-semibold text-white">
+                      <div className="mt-1 text-2xl font-semibold text-white">
                         {audit.n_control.toLocaleString()}
                       </div>
                       <div className="mt-1 text-xs text-neutral-400">
@@ -319,25 +328,25 @@ export default function OverviewTab({ overview, onNavigate }) {
 
               {activeStory === 2 && (
                 <div className="space-y-5 animate-fade-up">
-                  <div className="font-mono text-xs text-neutral-400">
-                    STAGE 03 · REALIZED NET PROFIT ($500 BUDGET)
+                  <div className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+                    Stage 03 · Realized Net Profit ($500 Budget)
                   </div>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between rounded-xl border border-[#10E59A]/40 bg-black px-4 py-3 text-sm">
                       <span className="text-white">Our Smart AI (2,000 users)</span>
-                      <span className="font-mono font-semibold text-emerald-400">
+                      <span className="font-semibold text-emerald-400">
                         {formatCurrencyDelta(up.net_profit)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black px-4 py-3 text-sm">
                       <span className="text-neutral-300">Old-Style AI (2,000 users)</span>
-                      <span className="font-mono text-white">
+                      <span className="font-medium text-white">
                         {formatCurrencyDelta(prop.net_profit)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black px-4 py-3 text-sm">
                       <span className="text-neutral-400">Message Everyone (10,654)</span>
-                      <span className="font-mono text-rose-400">
+                      <span className="font-medium text-rose-400">
                         {formatCurrencyDelta(sendAll.net_profit)}
                       </span>
                     </div>
@@ -368,37 +377,35 @@ export default function OverviewTab({ overview, onNavigate }) {
             margin). Above zero = profit; below zero = loss.
           </p>
           <div className="mt-5 h-64">
-            {chartsVisible && (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={policyChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" />
-                  <XAxis dataKey="name" stroke="#737373" fontSize={11} />
-                  <YAxis stroke="#737373" fontSize={11} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0a0a0a",
-                      border: "1px solid #262626",
-                      borderRadius: "10px",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Bar
-                    dataKey="net_profit"
-                    radius={[6, 6, 0, 0]}
-                    isAnimationActive={true}
-                    animationDuration={1200}
-                    animationEasing="ease-out"
-                  >
-                    {policyChartData.map((entry) => (
-                      <Cell
-                        key={entry.name}
-                        fill={entry.net_profit >= 0 ? "#10b981" : "#f43f5e"}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )}
+            <ResponsiveContainer width="100%" height="100%" key={`bar-${animKey}`}>
+              <BarChart data={policyChartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" />
+                <XAxis dataKey="name" stroke="#737373" fontSize={11} />
+                <YAxis stroke="#737373" fontSize={11} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0a0a0a",
+                    border: "1px solid #262626",
+                    borderRadius: "10px",
+                    fontSize: "12px",
+                  }}
+                />
+                <Bar
+                  dataKey="net_profit"
+                  radius={[6, 6, 0, 0]}
+                  isAnimationActive={true}
+                  animationDuration={1200}
+                  animationEasing="ease-out"
+                >
+                  {policyChartData.map((entry) => (
+                    <Cell
+                      key={entry.name}
+                      fill={entry.net_profit >= 0 ? "#10b981" : "#f43f5e"}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </RevealBlock>
 
@@ -412,51 +419,49 @@ export default function OverviewTab({ overview, onNavigate }) {
             {propSpend?.qini_coefficient} for Old-Style AI).
           </p>
           <div className="mt-5 h-64">
-            {chartsVisible && (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={spendCurveData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" />
-                  <XAxis dataKey="pct" stroke="#737373" fontSize={11} />
-                  <YAxis stroke="#737373" fontSize={11} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0a0a0a",
-                      border: "1px solid #262626",
-                      borderRadius: "10px",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="Our_Smart_AI"
-                    stroke="#10E59A"
-                    fill="#10E59A"
-                    fillOpacity={0.14}
-                    strokeWidth={2.5}
-                    isAnimationActive={true}
-                    animationDuration={1400}
-                    animationEasing="ease-out"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="Old_Style_AI"
-                    stroke="#737373"
-                    fill="none"
-                    strokeWidth={1.8}
-                    isAnimationActive={true}
-                    animationDuration={1400}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="Random_Pick"
-                    stroke="#404040"
-                    fill="none"
-                    strokeDasharray="4 4"
-                    isAnimationActive={false}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
+            <ResponsiveContainer width="100%" height="100%" key={`area-${animKey}`}>
+              <AreaChart data={spendCurveData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" />
+                <XAxis dataKey="pct" stroke="#737373" fontSize={11} />
+                <YAxis stroke="#737373" fontSize={11} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0a0a0a",
+                    border: "1px solid #262626",
+                    borderRadius: "10px",
+                    fontSize: "12px",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="Our_Smart_AI"
+                  stroke="#10E59A"
+                  fill="#10E59A"
+                  fillOpacity={0.14}
+                  strokeWidth={2.5}
+                  isAnimationActive={true}
+                  animationDuration={1400}
+                  animationEasing="ease-out"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="Old_Style_AI"
+                  stroke="#737373"
+                  fill="none"
+                  strokeWidth={1.8}
+                  isAnimationActive={true}
+                  animationDuration={1400}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="Random_Pick"
+                  stroke="#404040"
+                  fill="none"
+                  strokeDasharray="4 4"
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </RevealBlock>
 
@@ -466,41 +471,39 @@ export default function OverviewTab({ overview, onNavigate }) {
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-neutral-400">
             Top customer habits that decide if an offer helps:{" "}
-            <span className="font-mono text-neutral-200">spend_velocity</span> (monthly spend pace)
-            and <span className="font-mono text-neutral-200">history</span> (past spend) matter
-            most.
+            <span className="font-medium text-neutral-200">spend_velocity</span> (monthly spend
+            pace) and <span className="font-medium text-neutral-200">history</span> (past spend)
+            matter most.
           </p>
           <div className="mt-5 h-64">
-            {chartsVisible && (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={shapDrivers.slice(0, 7)} layout="vertical" margin={{ left: 25 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" />
-                  <XAxis type="number" stroke="#737373" fontSize={11} />
-                  <YAxis
-                    type="category"
-                    dataKey="feature"
-                    stroke="#d4d4d4"
-                    fontSize={11}
-                    width={110}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0a0a0a",
-                      border: "1px solid #262626",
-                      borderRadius: "10px",
-                      fontSize: "12px",
-                    }}
-                  />
-                  <Bar
-                    dataKey="mean_abs_shap"
-                    fill="#10E59A"
-                    radius={[0, 4, 4, 0]}
-                    isAnimationActive={true}
-                    animationDuration={1200}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
+            <ResponsiveContainer width="100%" height="100%" key={`shap-${animKey}`}>
+              <BarChart data={shapDrivers.slice(0, 7)} layout="vertical" margin={{ left: 25 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" />
+                <XAxis type="number" stroke="#737373" fontSize={11} />
+                <YAxis
+                  type="category"
+                  dataKey="feature"
+                  stroke="#d4d4d4"
+                  fontSize={11}
+                  width={110}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0a0a0a",
+                    border: "1px solid #262626",
+                    borderRadius: "10px",
+                    fontSize: "12px",
+                  }}
+                />
+                <Bar
+                  dataKey="mean_abs_shap"
+                  fill="#10E59A"
+                  radius={[0, 4, 4, 0]}
+                  isAnimationActive={true}
+                  animationDuration={1200}
+                />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </RevealBlock>
 
@@ -528,10 +531,10 @@ export default function OverviewTab({ overview, onNavigate }) {
                 <div className="text-[11px] text-neutral-500">
                   {QUADRANT_LABELS[q.quadrant] || ""}
                 </div>
-                <div className="mt-1.5 font-mono text-lg font-semibold text-neutral-200">
+                <div className="mt-1.5 text-lg font-semibold text-neutral-200">
                   {q.customers.toLocaleString()}
                 </div>
-                <div className="mt-1 font-mono text-[11px] text-neutral-500">
+                <div className="mt-1 text-[11px] text-neutral-500">
                   Buy {formatPercentDelta(q.avg_pred_conv_uplift)} · Spend{" "}
                   {formatCurrencyDelta(q.avg_pred_spend_uplift)}
                 </div>
